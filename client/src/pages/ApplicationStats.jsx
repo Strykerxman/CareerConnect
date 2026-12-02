@@ -102,7 +102,11 @@ export default function ApplicationStats() {
 
             <section className="stats-summary-grid" aria-label="Application summary">
                 {cards.map((card) => (
-                    <article className="stats-summary-card" key={card.label}>
+                    <article
+                        className="stats-summary-card"
+                        key={card.label}
+                        data-label={card.label}
+                    >
                         <p className="stats-summary-label">{card.label}</p>
                         <h2 className="stats-summary-value">{card.value}</h2>
                     </article>
@@ -132,7 +136,11 @@ export default function ApplicationStats() {
                             const percentage = (count / stats.total) * 100;
 
                             return (
-                                <div className="stats-chart-row" key={status}>
+                                <div
+                                    className="stats-chart-row"
+                                    key={status}
+                                    data-status={status}
+                                >
                                     <div className="stats-chart-info">
                                         <span className="stats-chart-label">{status}</span>
                                         <span className="stats-chart-count">
@@ -159,7 +167,7 @@ export default function ApplicationStats() {
                     </div>
                 )}
             </section>
-            
+
             {/* Task 12.5 - Weekly application activity */}
             <ApplicationTimeline />
 

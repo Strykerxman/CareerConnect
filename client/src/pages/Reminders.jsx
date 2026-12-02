@@ -69,11 +69,19 @@ function Reminders() {
   }, [token]);
 
   return (
-    <div className="page">
-      <div className="page-header">
+    <div className="page reminders-page">
+      <div className="tracking-page-header">
         <h1>Deadline Reminders</h1>
         <p>Keep track of applications closing soon.</p>
       </div>
+      {token && !loading && !error && reminders.length > 0 && (
+        <div className="reminder-information-banner">
+          <strong>Upcoming deadlines</strong>
+          <p>
+            Saved jobs closing within the next three days.
+          </p>
+        </div>
+      )}
 
       {!token ? (
         <div className="card empty-state">
@@ -107,21 +115,33 @@ function Reminders() {
             // Format the deadline for display
             const formattedDeadline = deadlineStatus
               ? new Date(
-                  `${job.application_deadline}T00:00:00Z`
-                ).toLocaleDateString('en-US', {
-                  timeZone: 'UTC',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })
+                `${job.application_deadline}T00:00:00Z`
+              ).toLocaleDateString('en-US', {
+                timeZone: 'UTC',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })
               : null;
 
             return (
               <li key={job.jobId}>
-                <div className="card">
-                  <h2>{job.title}</h2>
 
-                  <p>{job.company}</p>
+                <div className="card modern-reminder-card">
+
+                  <div className="reminder-card-header">
+
+                    <div className="job-company-avatar" aria-hidden="true">
+                      {job.company?.trim().charAt(0).toUpperCase() || '?'}
+                    </div>
+
+                    <div className="reminder-card-identity">
+                      <h2>{job.title}</h2>
+                      <p>{job.company}</p>
+                    </div>
+
+                  </div>
+
 
                   {/* Display the application deadline */}
                   {formattedDeadline && (

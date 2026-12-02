@@ -92,11 +92,11 @@ export default function ApplicationHistory({ applicationId }) {
           {history.map((item, index) => (
             <li
               key={item.id}
-              className={`history-item ${
-                index === history.length - 1
-                  ? "history-item-latest"
-                  : ""
-              }`}
+              data-status={item.status}
+              className={`history-item ${index === history.length - 1
+                ? "history-item-latest"
+                : ""
+                }`}
             >
               <span className="history-dot" />
 
