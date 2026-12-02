@@ -1673,39 +1673,6 @@ a {
   color: var(--danger);
 }
 
-.posting-card {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  overflow-wrap: anywhere;
-}
-
-.posting-info p {
-  margin: 6px 0 0;
-}
-
-.posting-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.posting-title h2 {
-  margin: 0;
-}
-
-.posting-actions {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  max-width: 260px;
-}
-
 .status-badge {
   padding: 3px 8px;
 
@@ -1725,15 +1692,10 @@ a {
 
 @media (max-width: 640px) {
 
-  .posting-card,
   .page-header-row {
     flex-direction: column;
   }
 
-  .posting-actions {
-    justify-content: flex-start;
-    max-width: none;
-  }
 }
 
 
@@ -1741,15 +1703,91 @@ a {
    RECRUITER DASHBOARD
    ========================= */
 
-.dashboard-summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 24px;
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
 }
 
-.dashboard-summary .stats-summary-card {
-  padding: 22px;
+.jobs-hero.dashboard-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: white;
+}
+
+.dashboard-header p {
+  margin: 0;
+  color: #dbeafe;
+  line-height: 1.6;
+}
+
+.dashboard-header .button {
+  padding: 12px 18px;
+  text-decoration: none;
+}
+
+.dashboard-header .button:focus-visible {
+  outline-color: white;
+}
+
+.dashboard-summary {
+  margin-top: 0;
+}
+
+.dashboard-metric-value {
+  margin: 0;
+  color: var(--primary);
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.dashboard-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+
+.dashboard-toolbar,
+.dashboard-filter-panel,
+.dashboard-active-filters {
+  grid-column: 1 / -1;
+}
+
+.dashboard-result-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.dashboard-postings {
+  display: grid;
+  gap: 16px;
+}
+
+.posting-card {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.posting-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.posting-actions .field-help {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
 }
 
 .dashboard-toolbar {
@@ -1757,7 +1795,6 @@ a {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px;
-  margin-bottom: 14px;
 }
 
 .dashboard-search {
@@ -1785,7 +1822,6 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
 }
 
 .dashboard-tab {
@@ -1815,22 +1851,26 @@ a {
   outline-offset: 2px;
 }
 
-@media (max-width: 768px) {
-  .dashboard-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 640px) {
+  .dashboard-controls {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .dashboard-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .dashboard-search {
+    grid-column: 1 / -1;
+  }
+
+  .posting-actions .button {
+    flex: 1 1 auto;
   }
 }
-
-@media (max-width: 480px) {
-  .dashboard-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-sort {
-    flex-basis: 100%;
-  }
-}
-
 
 /* Availability (open / closed) choice on the job form */
 
@@ -2159,8 +2199,10 @@ a {
 }
 
 .dashboard-filter-panel {
-  margin: 0 0 18px;
-  padding: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
 }
 
 .dashboard-filter-panel h2 {
@@ -2200,7 +2242,6 @@ a {
   flex-wrap: wrap;
   gap: 12px;
   padding: 10px 14px;
-  margin-bottom: 16px;
   background: var(--primary-light);
   border-radius: 8px;
   font-size: .85rem;
@@ -4215,6 +4256,7 @@ a {
    RF-01.5 - APPLICATION TRACKING
    ========================================== */
 
+.recruiter-dashboard.page,
 .applications-page.page,
 .interviews-page.page,
 .reminders-page.page {
@@ -4479,6 +4521,7 @@ a {
 
 @media (max-width: 600px) {
 
+  .recruiter-dashboard.page,
   .applications-page.page,
   .interviews-page.page,
   .reminders-page.page {
