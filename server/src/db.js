@@ -134,16 +134,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_deadline_once
 
 let db;
 
+
 function getDb() {
   if (!db) {
-    const file = process.env.DB_PATH || path.join(__dirname, '..', 'careerconnect.db');
+    const file = process.env.DB_PATH ||
+      path.join(__dirname, '..', 'careerconnect.db');
 
     db = new Database(file);
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
     db.exec(SCHEMA);
 
-    // Task 13.1 - Add application deadline to existing databases
+    // Task 13.1 - Add application deadline
     const columns = db.prepare('PRAGMA table_info(jobs)').all();
 
     const hasDeadline = columns.some(
@@ -152,6 +154,23 @@ function getDb() {
 
     if (!hasDeadline) {
       db.exec('ALTER TABLE jobs ADD COLUMN application_deadline TEXT');
+    }
+
+    // Add primary resume support to existing databases
+    const resumeColumns = db.prepare(
+      'PRAGMA table_info(resumes)'
+    ).all();
+
+    const hasPrimary = resumeColumns.some(
+      column => column.name === 'is_primary'
+    );
+
+    if (!hasPrimary) {
+      db.exec(`
+        ALTER TABLE resumes
+        ADD COLUMN is_primary INTEGER NOT NULL DEFAULT 0
+        CHECK (is_primary IN (0, 1))
+      `);
     }
   }
 
