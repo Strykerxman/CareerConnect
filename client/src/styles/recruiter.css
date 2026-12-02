@@ -1,0 +1,286 @@
+/* RECRUITER JOB POSTINGS
+   ========================= */
+
+.page-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-header-row .button,
+.form-actions .button,
+.posting-actions .button,
+.empty-state .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.required-mark {
+  color: var(--danger);
+}
+
+.status-badge {
+  padding: 3px 8px;
+
+  border-radius: var(--radius-20);
+
+  background: var(--success-bg);
+  color: var(--success);
+
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.status-badge.closed {
+  background: #eef0f4;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+
+  .page-header-row {
+    flex-direction: column;
+  }
+
+}
+
+
+/* ==================}
+   RECRUITER DASHBOARD
+   ========================= */
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.jobs-hero.dashboard-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: white;
+}
+
+.dashboard-header p {
+  margin: 0;
+  color: var(--blue-soft);
+  line-height: 1.6;
+}
+
+.dashboard-header .button {
+  padding: 12px 18px;
+  text-decoration: none;
+}
+
+.dashboard-header .button:focus-visible {
+  outline-color: white;
+}
+
+.dashboard-summary {
+  margin-top: 0;
+}
+
+.dashboard-metric-value {
+  margin: 0;
+  color: var(--primary);
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.dashboard-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+
+.dashboard-toolbar,
+.dashboard-filter-panel,
+.dashboard-active-filters {
+  grid-column: 1 / -1;
+}
+
+.dashboard-result-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.dashboard-postings {
+  display: grid;
+  gap: 16px;
+}
+
+.posting-card {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.posting-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.posting-actions .field-help {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+
+.dashboard-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.dashboard-search {
+  flex: 1 1 260px;
+}
+
+.dashboard-sort {
+  flex: 0 1 220px;
+}
+
+.dashboard-search label,
+.dashboard-sort label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dashboard-search input,
+.dashboard-sort select {
+  width: 100%;
+}
+
+.dashboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dashboard-tab {
+  padding: 7px 14px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-20);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-tab:hover {
+  background: #f8f9fb;
+}
+
+.dashboard-tab.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.dashboard-tab:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .dashboard-controls {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .dashboard-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .dashboard-search {
+    grid-column: 1 / -1;
+  }
+
+  .posting-actions .button {
+    flex: 1 1 auto;
+  }
+}
+
+/* Availability (open / closed) choice on the job form */
+
+.availability {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.availability legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.availability-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-10);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.availability-option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.availability-option:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.form-group .availability-option input {
+  width: auto;
+  margin-top: 3px;
+  padding: 0;
+}
+
+.availability-option>span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 400;
+}
+
+.applicant-status-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.applicant-status-form select {
+  width: auto;
+  max-width: 100%;
+}
+

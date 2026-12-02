@@ -1,0 +1,384 @@
+/* ===================================}
+   US-12 — APPLICATION STATISTICS DASHBOARD
+   ========================================== */
+
+.application-stats-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--page-padding-default);
+}
+
+.stats-header {
+  margin-bottom: 28px;
+}
+
+.stats-header h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stats-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.stats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stats-summary-card {
+  min-width: 0;
+  padding: var(--card-padding);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-background);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stats-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(25, 40, 70, 0.07);
+}
+
+.stats-summary-label {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stats-summary-value {
+  margin: 0;
+  color: var(--primary);
+  font-size: 2.4rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.stats-error {
+  padding: 14px 16px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-9);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.stats-empty {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px dashed var(--border-input);
+  border-radius: var(--radius-12);
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .stats-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .application-stats-page {
+    padding: 28px 16px 60px;
+  }
+
+  .stats-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-summary-card {
+    padding: 22px;
+  }
+}
+
+/* ===================================}
+   US-12 — APPLICATION STATUS CHART
+   ========================================== */
+
+.stats-chart-card {
+  margin-top: 28px;
+  padding: 30px;
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-background);
+  box-shadow: var(--shadow-card);
+}
+
+.stats-chart-header {
+  margin-bottom: 30px;
+}
+
+.stats-chart-header h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.stats-chart-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stats-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.stats-chart-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stats-chart-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stats-chart-label {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stats-chart-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.stats-chart-track {
+  width: 100%;
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-50);
+  background: var(--primary-light);
+}
+
+.stats-chart-bar {
+  height: 100%;
+  border-radius: var(--radius-50);
+  background: var(--primary);
+  transition: width 0.4s ease;
+}
+
+.stats-chart-empty {
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .stats-chart-card {
+    padding: 22px;
+  }
+
+  .stats-chart-list {
+    gap: 20px;
+  }
+}
+
+
+/* ==================}
+   AI RESUME FEEDBACK (US-15)
+   ========================= */
+
+.resume-item {
+  flex-wrap: wrap;
+}
+
+/* Shared resume content panels */
+
+.resume-feedback,
+.resume-preview {
+  flex-basis: 100%;
+  padding: 18px 20px;
+
+  border: var(--card-border);
+  border-radius: var(--radius-8);
+  background: var(--bg);
+}
+
+.resume-feedback-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resume-feedback h3,
+.resume-feedback h4 {
+  margin: 0;
+}
+
+.resume-feedback h4 {
+  margin-top: 16px;
+}
+
+.resume-feedback ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.resume-feedback li+li {
+  margin-top: 6px;
+}
+
+.resume-feedback-empty {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.resume-feedback-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.resume-feedback .banner+.resume-feedback-note {
+  margin: 0 0 12px;
+}
+
+/* US-05 / Task 05-01 — Resume preview */
+
+.resume-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.resume-preview-header h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.resume-preview-frame {
+  display: block;
+  width: 100%;
+  height: 75vh;
+  min-height: 420px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-6);
+  background: var(--white);
+}
+
+/* Application Timeline */
+
+.timeline-card {
+  margin-top: 24px;
+  padding: 28px;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.timeline-header h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.timeline-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.timeline-total {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  background: #edf2ff;
+  padding: 8px 12px;
+  border-radius: var(--radius-8);
+}
+
+.timeline-chart {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px;
+  height: 260px;
+}
+
+.timeline-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.timeline-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.timeline-bar-track {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg);
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+}
+
+.timeline-bar {
+  width: 100%;
+  background: linear-gradient(180deg, #4776ed, var(--primary));
+  border-radius: 8px 8px 0 0;
+  transition: height 0.3s ease;
+}
+
+.timeline-label {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.timeline-empty {
+  text-align: center;
+  color: var(--muted);
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .timeline-card {
+    padding: 18px;
+  }
+
+  .timeline-chart {
+    gap: 5px;
+    height: 220px;
+  }
+
+  .timeline-label {
+    font-size: 10px;
+  }
+}
+

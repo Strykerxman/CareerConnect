@@ -1,0 +1,278 @@
+/* ==========================================
+   RF-01.1 - NAVIGATION
+   ========================================== */
+
+.topbar {
+  position: relative;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+}
+
+.topbar-content {
+  width: 100%;
+  max-width: 1440px;
+  min-height: 76px;
+  margin: 0 auto;
+  padding: 12px 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Branding */
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.brand {
+  color: var(--primary);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.role-badge {
+  padding: 5px 10px;
+  border-radius: var(--radius-20);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.role-recruiter {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.role-seeker {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* Main navigation */
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nav-link,
+.nav-group-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-9);
+
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-group-trigger:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.nav-link.active,
+.nav-group[open]>.nav-group-trigger,
+.nav-group:has(.nav-link.active)>.nav-group-trigger {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* Dropdown navigation */
+
+.nav-group {
+  position: relative;
+}
+
+.nav-group-trigger {
+  list-style: none;
+}
+
+.nav-group-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.nav-chevron {
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.nav-group[open] .nav-chevron {
+  transform: rotate(225deg);
+}
+
+.nav-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+
+  min-width: 220px;
+  padding: 7px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12);
+}
+
+.nav-dropdown .nav-link {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 11px 14px;
+  text-align: left;
+  border-radius: var(--radius-7);
+}
+
+.nav-divider {
+  height: 1px;
+  margin: 6px;
+  background: var(--border);
+}
+
+/* Logout */
+
+.nav-logout {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+
+  border: none;
+  border-radius: var(--radius-7);
+  background: transparent;
+
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav-logout:hover {
+  background: var(--danger-bg);
+}
+
+/* Accessibility */
+
+.nav-group-trigger:focus-visible,
+.nav-logout:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Responsive navigation */
+
+@media (max-width: 900px) {
+  .topbar-content {
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .navigation {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .navigation {
+    gap: 4px;
+  }
+
+  .nav-link,
+  .nav-group-trigger {
+    font-size: 0.82rem;
+    padding: 10px 9px;
+  }
+
+  .nav-group[open] {
+    width: 100%;
+  }
+
+  .nav-dropdown {
+    position: static;
+    min-width: 0;
+    margin-top: 6px;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .navigation .nav-link,
+  .nav-group-trigger,
+  .nav-chevron {
+    transition: none;
+  }
+}
+
+/* RF-01.1 - Navigation interaction fix */
+
+.topbar,
+.topbar-content,
+.navigation {
+  overflow: visible;
+}
+
+.nav-group:not([open])>.nav-dropdown {
+  display: none;
+}
+
+.nav-group[open]>.nav-dropdown {
+  display: block;
+}
+
+.nav-group[open] {
+  z-index: 120;
+}
+
+.nav-group-trigger,
+.nav-dropdown,
+.nav-dropdown .nav-link,
+.nav-logout {
+  pointer-events: auto;
+}
+
+.nav-chevron {
+  pointer-events: none;
+}
+
+
+
