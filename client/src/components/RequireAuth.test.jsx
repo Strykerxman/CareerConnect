@@ -131,7 +131,14 @@ describe('recruiter routes in the app', () => {
 
     signIn('recruiter');
     renderApp('/saved-jobs');
-    await screen.findByRole('heading', { name: 'Saved Jobs' });
+
+    await screen.findByRole('heading', {
+      name: 'Profile page'
+    });
+
+    expect(
+      screen.queryByRole('heading', { name: 'Saved Jobs' })
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/recruiter/jobs');
   });
 });
