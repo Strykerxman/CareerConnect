@@ -1,5 +1,6 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthLayout from "../components/AuthLayout";
 import Field from "../components/Field";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
@@ -91,109 +92,95 @@ function Register() {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-container">
-        <div className="auth-brand">
-          CareerConnect
-        </div>
-
-        <section className="auth-card">
-          <div className="auth-header">
-            <h1>Create your account</h1>
-            <p>
-              Join CareerConnect to manage your profile, resumes,
-              and job applications in one place.
-            </p>
+    <AuthLayout
+      title="Create your account"
+      footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        {serverError && (
+          <div className="banner error" role="alert">
+            {serverError}
           </div>
+        )}
 
-          <form className="auth-form" onSubmit={handleSubmit}>
-            {serverError && (
-              <div className="banner error" role="alert">
-                {serverError}
-              </div>
-            )}
+        <Field
+          label="Full name"
+          name="name"
+          autoComplete="name"
+          value={form.name}
+          onChange={handleChange}
+          error={errors.name}
+          placeholder="Enter your full name"
+        />
 
-            <Field
-              label="Full name"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              error={errors.name}
-              placeholder="Enter your full name"
-            />
+        <Field
+          label="Email address"
+          name="email"
+          autoComplete="email"
+          type="email"
+          value={form.email}
+          onChange={handleChange}
+          error={errors.email}
+          placeholder="name@example.com"
+        />
 
-            <Field
-              label="Email address"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              error={errors.email}
-              placeholder="name@example.com"
-            />
+        <Field
+          label="Password"
+          name="password"
+          autoComplete="new-password"
+          type="password"
+          value={form.password}
+          onChange={handleChange}
+          error={errors.password}
+          hint="Use at least 8 characters, including a letter and a number."
+        />
 
-            <Field
-              label="Password"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              error={errors.password}
-              placeholder="At least 8 characters"
-            />
+        <fieldset className="auth-role-section" aria-describedby={errors.role ? "role-error" : undefined}>
+          <legend>Account type</legend>
 
-            <div className="auth-role-section">
-              <span className="auth-label">Account type</span>
+          <div className="role-options">
+            <label className="role-option">
+              <input
+                type="radio"
+                name="role"
+                value="job_seeker"
+                checked={form.role === "job_seeker"}
+                onChange={handleChange}
+              />
 
-              <div className="role-options">
-                <label className="role-option">
-                  <input
-                    type="radio"
-                    name="role"
-                    value="job_seeker"
-                    checked={form.role === "job_seeker"}
-                    onChange={handleChange}
-                  />
+              <span className="role-option-content">
+                <strong>Job seeker</strong>
+                <span>Find jobs and manage applications</span>
+              </span>
+            </label>
 
-                  <div className="role-option-content">
-                    <strong>Job seeker</strong>
-                    <span>Find jobs and manage applications</span>
-                  </div>
-                </label>
+            <label className="role-option">
+              <input
+                type="radio"
+                name="role"
+                value="recruiter"
+                checked={form.role === "recruiter"}
+                onChange={handleChange}
+              />
 
-                <label className="role-option">
-                  <input
-                    type="radio"
-                    name="role"
-                    value="recruiter"
-                    checked={form.role === "recruiter"}
-                    onChange={handleChange}
-                  />
+              <span className="role-option-content">
+                <strong>Recruiter</strong>
+                <span>Post jobs and manage candidates</span>
+              </span>
+            </label>
+          </div>
+          {errors.role && <span id="role-error" className="field-error" role="alert">{errors.role}</span>}
+        </fieldset>
 
-                  <div className="role-option-content">
-                    <strong>Recruiter</strong>
-                    <span>Post jobs and manage candidates</span>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <button
-              className="button primary auth-submit"
-              type="submit"
-              disabled={submitting}
-            >
-              {submitting ? "Creating account..." : "Create account"}
-            </button>
-          </form>
-
-          <p className="auth-footer">
-            Already have an account?{" "}
-            <Link to="/login">Sign in</Link>
-          </p>
-        </section>
-      </div>
-    </main>
+        <button
+          className="button primary auth-submit"
+          type="submit"
+          disabled={submitting}
+        >
+          {submitting ? "Creating account..." : "Create account"}
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
 
