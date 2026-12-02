@@ -856,3 +856,22 @@
     padding: var(--card-padding-mobile);
   }
 }
+/* RF-01.11 - Narrow-screen accessibility */
+@media (max-width: 360px) {
+  .application-stats-page .stats-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .stats-summary-card,
+  .stats-chart-bar,
+  .timeline-bar {
+    transition: none;
+  }
+
+  .stats-summary-card:hover {
+    transform: none;
+  }
+}

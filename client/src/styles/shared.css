@@ -245,3 +245,14 @@
 
 
 
+
+/* RF-01.11 - Reduced-motion buttons */
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:active {
+    transform: none;
+  }
+}

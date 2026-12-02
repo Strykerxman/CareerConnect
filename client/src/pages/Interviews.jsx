@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getUser } from '../auth';
@@ -52,7 +53,10 @@ export default function Interviews() {
   const upcoming = interviews.filter(item => item.status === 'scheduled' && new Date(item.scheduledAt).getTime() > Date.now());
   return (
     <div className="page interviews-page">
-      <div className="tracking-page-header"><h1>Upcoming interviews</h1><p>Interview times are shown in your local time zone.</p></div>
+      <PageHeader
+  title={"Upcoming interviews"}
+  description={"Interview times are shown in your local time zone."}
+/>
       {message && <p className="banner success" role="status">{message}</p>}
       {error && <div className="banner error" role="alert">{error} <button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
       {loading ? <p role="status">Loading interviews...</p> : !error && upcoming.length === 0 ? (

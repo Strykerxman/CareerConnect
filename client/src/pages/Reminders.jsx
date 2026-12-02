@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader';
 
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -53,10 +54,10 @@ function Reminders() {
 
   return (
     <div className="page reminders-page">
-      <div className="tracking-page-header">
-        <h1>Deadline Reminders</h1>
-        <p>Keep track of applications closing soon.</p>
-      </div>
+      <PageHeader
+  title={"Deadline Reminders"}
+  description={"Keep track of applications closing soon."}
+/>
       {token && !loading && !error && reminders.length > 0 && (
         <div className="reminder-information-banner">
           <strong>Upcoming deadlines</strong>
