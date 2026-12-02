@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ResumeFeedback from '../components/ResumeFeedback';
 import ResumePreview from '../components/ResumePreview';
-
-const API_URL = 'http://localhost:4000';
-
+import { request } from '../apiClient';
 
 function ResumeIcon({ name, size = 18 }) {
   const paths = {
@@ -87,105 +85,135 @@ function Resumes() {
   const [feedback, setFeedback] = useState(null);
   const [preview, setPreview] = useState(null);
   const fileInput = useRef(null);
-  const token = localStorage.getItem('token');
 
-  async function loadResumes() {
+
+  // Load the user's uploaded resumes.
+  async function loadResumes(signal) {
     try {
       setLoading(true);
-      const response = await fetch(`${API_URL}/api/resume`, {
-        headers: { Authorization: `Bearer ${token}` }
+
+      const data = await request('/api/resume', {
+        signal,
+        errorMessage: 'Unable to load resumes.'
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Unable to load resumes.');
-      setResumes(data.resumes || []);
+
+      if (signal?.aborted) return false;
+
+      setResumes(data?.resumes || []);
+      return true;
+
     } catch (error) {
-      setBanner({ type: 'error', message: error.message });
+      if (!signal?.aborted) {
+        setBanner({
+          type: 'error',
+          message: error.message
+        });
+      }
+
+      return false;
+
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }
 
-  useEffect(() => { loadResumes(); }, []);
+  useEffect(() => {
+    const controller = new AbortController();
 
-  // Free the PDF preview's memory when it is closed or replaced.
+    loadResumes(controller.signal);
+
+    return () => controller.abort();
+  }, []);
+
+  // Free PDF preview memory when closed or replaced.
   useEffect(() => () => {
-    if (preview?.pdfUrl) window.URL.revokeObjectURL(preview.pdfUrl);
+    if (preview?.pdfUrl) {
+      window.URL.revokeObjectURL(preview.pdfUrl);
+    }
   }, [preview]);
 
   function selectFile(file) {
     if (!file) return;
+
     setSelectedFile(file);
     setBanner(null);
   }
 
   function handleDrop(event) {
     event.preventDefault();
+
     setDragging(false);
     selectFile(event.dataTransfer.files[0]);
   }
 
+  // Upload a PDF or DOCX resume.
   async function uploadResume() {
     if (!selectedFile) {
-      setBanner({ type: 'error', message: 'Please select a resume first.' });
+      setBanner({
+        type: 'error',
+        message: 'Please select a resume first.'
+      });
+
       return;
     }
+
     const formData = new FormData();
     formData.append('resume', selectedFile);
 
     try {
       setUploading(true);
       setBanner(null);
-      const response = await fetch(`${API_URL}/api/resume`, {
+
+      await request('/api/resume', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData
+        body: formData,
+        errorMessage: 'Resume upload failed.'
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Resume upload failed.');
+
       setSelectedFile(null);
-      if (fileInput.current) fileInput.current.value = '';
-      setBanner({ type: 'success', message: 'Resume uploaded successfully.' });
-      await loadResumes();
+
+      if (fileInput.current) {
+        fileInput.current.value = '';
+      }
+
+      if (await loadResumes()) {
+        setBanner({
+          type: 'success',
+          message: 'Resume uploaded successfully.'
+        });
+      }
+
     } catch (error) {
-      setBanner({ type: 'error', message: error.message });
+      setBanner({
+        type: 'error',
+        message: error.message
+      });
+
     } finally {
       setUploading(false);
     }
   }
 
+  // Change the primary resume.
   async function makePrimary(id) {
-    console.log('Making resume primary:', id);
     setBanner(null);
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/resume/${id}/primary`,
-        {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || `Unable to change primary resume (${response.status}).`
-        );
-      }
-
-      await loadResumes();
-
-      setBanner({
-        type: 'success',
-        message: 'Primary resume updated.'
+      await request(`/api/resume/${id}/primary`, {
+        method: 'PUT',
+        errorMessage: 'Unable to change primary resume.'
       });
 
-    } catch (error) {
-      console.error('Make Primary failed:', error);
+      if (await loadResumes()) {
+        setBanner({
+          type: 'success',
+          message: 'Primary resume updated.'
+        });
+      }
 
+    } catch (error) {
       setBanner({
         type: 'error',
         message: error.message
@@ -193,85 +221,161 @@ function Resumes() {
     }
   }
 
+  // Delete an uploaded resume.
   async function deleteResume(resume) {
-    if (!window.confirm(`Are you sure you want to delete "${resume.original_name}"?`)) return;
+    if (
+      !window.confirm(
+        `Are you sure you want to delete "${resume.original_name}"?`
+      )
+    ) {
+      return;
+    }
+
+    setBanner(null);
+
     try {
-      const response = await fetch(`${API_URL}/api/resume/${resume.id}`, {
+      await request(`/api/resume/${resume.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` }
+        errorMessage: 'Unable to delete resume.'
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Unable to delete resume.');
-      setBanner({ type: 'success', message: 'Resume deleted.' });
-      await loadResumes();
+
+      setPreview(previous =>
+        previous?.resumeId === resume.id
+          ? null
+          : previous
+      );
+
+      setFeedback(previous =>
+        previous?.resumeId === resume.id
+          ? null
+          : previous
+      );
+
+      if (await loadResumes()) {
+        setBanner({
+          type: 'success',
+          message: 'Resume deleted.'
+        });
+      }
+
     } catch (error) {
-      setBanner({ type: 'error', message: error.message });
+      setBanner({
+        type: 'error',
+        message: error.message
+      });
     }
   }
 
+  // Download the original resume document.
   async function downloadResume(resume) {
     try {
-      const response = await fetch(`${API_URL}/api/resume/${resume.id}/download`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Unable to download resume.');
-      }
+      const response = await request(
+        `/api/resume/${resume.id}/download`,
+        {
+          responseType: 'response',
+          errorMessage: 'Unable to download resume.'
+        }
+      );
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
+
       const link = document.createElement('a');
+
       link.href = url;
       link.download = resume.original_name;
+
       document.body.appendChild(link);
+
       link.click();
       link.remove();
+
       window.URL.revokeObjectURL(url);
+
     } catch (error) {
-      setBanner({ type: 'error', message: error.message });
+      setBanner({
+        type: 'error',
+        message: error.message
+      });
     }
   }
 
-  // US-05 / Task 05-01 — Show a resume on the page without downloading it.
+  // US-05 / Task 05-01 - Preview a resume.
   async function viewResume(resume) {
-    setPreview({ resumeId: resume.id, loading: true });
+    setPreview({
+      resumeId: resume.id,
+      loading: true
+    });
+
     try {
-      const response = await fetch(`${API_URL}/api/resume/${resume.id}/view`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Unable to display this resume.');
-      }
-      if (response.headers.get('Content-Type')?.includes('application/pdf')) {
+      const response = await request(
+        `/api/resume/${resume.id}/view`,
+        {
+          responseType: 'response',
+          errorMessage: 'Unable to display this resume.'
+        }
+      );
+
+      if (
+        response.headers
+          .get('Content-Type')
+          ?.includes('application/pdf')
+      ) {
         const blob = await response.blob();
-        setPreview({ resumeId: resume.id, pdfUrl: window.URL.createObjectURL(blob) });
+
+        setPreview({
+          resumeId: resume.id,
+          pdfUrl: window.URL.createObjectURL(blob)
+        });
+
       } else {
-        setPreview({ resumeId: resume.id, html: await response.text() });
+        setPreview({
+          resumeId: resume.id,
+          html: await response.text()
+        });
       }
+
     } catch (error) {
       setPreview({
         resumeId: resume.id,
-        error: error.message === 'Failed to fetch' ? 'Unable to reach the server. Please try again.' : error.message
+        error: error.status === 0
+          ? 'Unable to reach the server. Please try again.'
+          : error.message
       });
     }
   }
 
-  // US-15 / Task 15.3 — Request AI feedback for one resume.
+  // US-15 / Task 15.3 - Request AI resume feedback.
   async function requestFeedback(resume) {
-    setFeedback({ resumeId: resume.id, loading: true });
+    setFeedback({
+      resumeId: resume.id,
+      loading: true
+    });
+
     try {
-      const response = await fetch(`${API_URL}/api/resume/${resume.id}/feedback`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` }
+      const data = await request(
+        `/api/resume/${resume.id}/feedback`,
+        {
+          method: 'POST',
+          errorMessage: 'Unable to analyze this resume.'
+        }
+      );
+
+      if (!data?.feedback) {
+        throw new Error('Invalid resume feedback response.');
+      }
+
+      setFeedback({
+        resumeId: resume.id,
+        feedback: data.feedback
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Unable to analyze this resume.');
-      setFeedback({ resumeId: resume.id, feedback: data.feedback });
+
     } catch (error) {
       setFeedback({
         resumeId: resume.id,
-        error: error.message === 'Failed to fetch' ? 'Unable to reach the server. Please try again.' : error.message
+        error: error.status === 0
+          ? 'Unable to reach the server. Please try again.'
+          : error.message
       });
     }
   }

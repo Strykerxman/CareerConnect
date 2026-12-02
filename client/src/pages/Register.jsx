@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import Field from "../components/Field";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+import { register } from "../authApi";
+import { saveSession } from "../auth";
 
 function Register() {
   const navigate = useNavigate();
@@ -27,6 +27,7 @@ function Register() {
     }));
   }
 
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -41,7 +42,8 @@ function Register() {
     }
 
     if (form.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters.";
+      newErrors.password =
+        "Password must be at least 8 characters.";
     }
 
     setErrors(newErrors);
@@ -54,42 +56,33 @@ function Register() {
     try {
       setSubmitting(true);
 
-      const response = await fetch(`${API_URL}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: form.name,
-          email: form.email,
-          password: form.password,
-          role: form.role,
-        }),
+      const data = await register({
+        fullName: form.name,
+        email: form.email,
+        password: form.password,
+        role: form.role
       });
 
-      const data = await response.json();
+      saveSession(data.token, data.user);
 
-      if (!response.ok) {
-        if (data.errors) {
-          setErrors({
-            ...data.errors,
-            name: data.errors.fullName,
-          });
-        } else {
-          setServerError(data.error || "Unable to create your account.");
-        }
-        return;
-      }
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
       navigate("/profile", { replace: true });
-    } catch {
-      setServerError(
-        "Cannot reach the server. Make sure the backend is running."
-      );
+
+    } catch (error) {
+      if (error.fieldErrors) {
+        setErrors({
+          ...error.fieldErrors,
+          name: error.fieldErrors.fullName
+        });
+      } else {
+        setServerError(
+          error.message || "Unable to create your account."
+        );
+      }
     } finally {
       setSubmitting(false);
     }
   }
+
 
   return (
     <AuthLayout

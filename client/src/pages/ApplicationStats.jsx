@@ -1,7 +1,8 @@
 
 import React, { useEffect, useState } from 'react';
 import ApplicationTimeline from '../components/ApplicationTimeline';
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+import { request } from '../apiClient';
+import { getToken } from '../auth';
 
 const STATUSES = [
     { key: "Applied", label: "Applied" },
@@ -16,6 +17,8 @@ export default function ApplicationStats() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+
+
     useEffect(() => {
         const controller = new AbortController();
 
@@ -24,36 +27,39 @@ export default function ApplicationStats() {
                 setLoading(true);
                 setError("");
 
-                const token = localStorage.getItem("token");
-
-                if (!token) {
-                    throw new Error("Please sign in to view your statistics.");
-                }
-
-                const response = await fetch(
-                    `${API_URL}/api/applications/stats`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                        signal: controller.signal,
-                    }
-                );
-
-                if (!response.ok) {
+                if (!getToken()) {
                     throw new Error(
-                        response.status === 401
-                            ? "Your session has expired. Please sign in again."
-                            : "Unable to load application statistics."
+                        "Please sign in to view your statistics."
                     );
                 }
 
-                const data = await response.json();
-                setStats(data);
-            } catch (err) {
-                if (err.name !== "AbortError") {
-                    setError(err.message);
+                const data = await request('/api/applications/stats', {
+                    signal: controller.signal,
+                    errorMessage: 'Unable to load application statistics.'
+                });
+
+                if (
+                    !data ||
+                    typeof data.total !== 'number' ||
+                    !data.byStatus ||
+                    typeof data.byStatus !== 'object'
+                ) {
+                    throw new Error('Invalid application statistics.');
                 }
+
+                if (!controller.signal.aborted) {
+                    setStats(data);
+                }
+
+            } catch (err) {
+                if (!controller.signal.aborted) {
+                    setError(
+                        err.status === 401
+                            ? "Your session has expired. Please sign in again."
+                            : err.message
+                    );
+                }
+
             } finally {
                 if (!controller.signal.aborted) {
                     setLoading(false);
@@ -65,6 +71,8 @@ export default function ApplicationStats() {
 
         return () => controller.abort();
     }, []);
+
+
 
     if (loading) {
         return (

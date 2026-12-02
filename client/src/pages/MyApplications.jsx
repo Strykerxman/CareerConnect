@@ -2,8 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ApplicationHistory from '../components/ApplicationHistory';
+import { request } from '../apiClient';
+import { getToken } from '../auth';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export default function MyApplications() {
   const [applications, setApplications] = useState([]);
@@ -21,44 +22,44 @@ export default function MyApplications() {
     );
   }
 
+
   useEffect(() => {
     const controller = new AbortController();
-    const token = localStorage.getItem('token');
 
     async function loadApplications() {
-      if (!token) {
+      if (!getToken()) {
         setError('Please sign in to view your applications.');
         setLoading(false);
         return;
       }
 
       try {
-        const response = await fetch(`${API_URL}/api/applications`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const data = await request('/api/applications', {
           signal: controller.signal,
+          errorMessage: 'Unable to load applications.'
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || 'Unable to load applications.');
-        }
-
         if (!controller.signal.aborted) {
-          setApplications(data.applications || []);
+          setApplications(data?.applications || []);
         }
+
       } catch (err) {
-        if (!controller.signal.aborted) setError(err.message);
+        if (!controller.signal.aborted) {
+          setError(err.message);
+        }
+
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     loadApplications();
+
     return () => controller.abort();
   }, []);
+
 
 
   const statuses = [

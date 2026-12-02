@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { request } from '../apiClient';
 
-const API_URL = 'http://localhost:4000';
 const BIO_LIMIT = 500;
 
 function Profile() {
@@ -12,57 +12,81 @@ function Profile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState(null);
-  const token = localStorage.getItem('token');
+
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadProfile() {
       try {
         setLoading(true);
-        const response = await fetch(`${API_URL}/api/profile`, {
-          headers: { Authorization: `Bearer ${token}` }
+
+        const data = await request('/api/profile', {
+          signal: controller.signal,
+          errorMessage: 'Unable to load profile.'
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Unable to load profile.');
+
+        if (controller.signal.aborted) return;
+
         const p = data.profile;
+
         setRole(data.role || 'job_seeker');
+
         setProfile({
           fullName: p.full_name || '',
           headline: p.headline || '',
           location: p.location || '',
           phone: p.phone || '',
           bio: p.bio || '',
-          skills: Array.isArray(p.skills) ? p.skills.join(', ') : '',
+          skills: Array.isArray(p.skills)
+            ? p.skills.join(', ')
+            : '',
           linkedinUrl: p.linkedin_url || '',
           companyName: p.company_name || ''
         });
+
       } catch (error) {
-        setBanner({ type: 'error', message: error.message });
+        if (!controller.signal.aborted) {
+          setBanner({
+            type: 'error',
+            message: error.message
+          });
+        }
+
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
+
     loadProfile();
-  }, [token]);
+
+    return () => controller.abort();
+  }, []);
+
 
   function handleChange(event) {
     const { name, value } = event.target;
     setProfile(previous => ({ ...previous, [name]: value }));
   }
 
+
   async function handleSubmit(event) {
     event.preventDefault();
+
     setSaving(true);
     setBanner(null);
-    const skills = profile.skills.split(',').map(s => s.trim()).filter(Boolean);
+
+    const skills = profile.skills
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
 
     try {
-      const response = await fetch(`${API_URL}/api/profile`, {
+      await request('/api/profile', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
+        body: {
           fullName: profile.fullName,
           headline: profile.headline,
           location: profile.location,
@@ -70,18 +94,29 @@ function Profile() {
           bio: profile.bio,
           skills: role === 'job_seeker' ? skills : [],
           linkedinUrl: profile.linkedinUrl,
-          companyName: role === 'recruiter' ? profile.companyName : ''
-        })
+          companyName: role === 'recruiter'
+            ? profile.companyName
+            : ''
+        },
+        errorMessage: 'Unable to save profile.'
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Unable to save profile.');
-      setBanner({ type: 'success', message: 'Profile saved successfully.' });
+
+      setBanner({
+        type: 'success',
+        message: 'Profile saved successfully.'
+      });
+
     } catch (error) {
-      setBanner({ type: 'error', message: error.message });
+      setBanner({
+        type: 'error',
+        message: error.message
+      });
+
     } finally {
       setSaving(false);
     }
   }
+
 
 
   if (loading) {

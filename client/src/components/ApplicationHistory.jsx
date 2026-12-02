@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { getToken } from "../auth";
+import { request } from '../apiClient';
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 function formatDate(value) {
   const date = new Date(value.replace(" ", "T") + "Z");
@@ -20,6 +18,7 @@ export default function ApplicationHistory({ applicationId }) {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -29,31 +28,23 @@ export default function ApplicationHistory({ applicationId }) {
       setHistory([]);
 
       try {
-        const response = await fetch(
-          `${API_URL}/api/applications/${applicationId}/history`,
+        const data = await request(
+          `/api/applications/${applicationId}/history`,
           {
-            headers: {
-              Authorization: `Bearer ${getToken()}`,
-            },
             signal: controller.signal,
+            errorMessage: 'Unable to load application history.'
           }
         );
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.error || "Unable to load application history."
-          );
-        }
-
         if (!controller.signal.aborted) {
-          setHistory(data.history || []);
+          setHistory(data?.history || []);
         }
+
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(err.message);
         }
+
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);

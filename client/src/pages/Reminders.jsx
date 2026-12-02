@@ -2,28 +2,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getDeadlineStatus } from '../utils/deadlines';
+import { request } from '../apiClient';
+import { getSeekerToken } from '../auth';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
-// Get the token only for logged-in job seekers
-function getSeekerToken() {
-  const token = localStorage.getItem('token');
-
-  if (!token) return null;
-
-  try {
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
-    return user?.role === 'job_seeker' ? token : null;
-  } catch {
-    return null;
-  }
-}
 
 function Reminders() {
   const [token] = useState(getSeekerToken);
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(Boolean(token));
   const [error, setError] = useState('');
+
 
   useEffect(() => {
     if (!token) return;
@@ -32,30 +21,24 @@ function Reminders() {
 
     async function loadReminders() {
       try {
-        const response = await fetch(`${API_URL}/api/reminders`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const data = await request('/api/reminders', {
           signal: controller.signal,
+          errorMessage: 'Unable to load reminders.'
         });
 
-        if (!response.ok) {
-          throw new Error('Unable to load reminders.');
-        }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data.reminders)) {
+        if (!Array.isArray(data?.reminders)) {
           throw new Error('Invalid reminders response.');
         }
 
         if (!controller.signal.aborted) {
           setReminders(data.reminders);
         }
+
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(err.message);
         }
+
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);

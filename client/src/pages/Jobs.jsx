@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import JobCard from '../components/JobCard';
 import useSavedJobs from '../useSavedJobs';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+import { request } from '../apiClient';
 
 function Jobs() {
   const [jobs, setJobs] = useState([]);
@@ -16,6 +15,7 @@ function Jobs() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const saved = useSavedJobs();
 
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -25,15 +25,11 @@ function Jobs() {
       setJobs([]);
 
       try {
-        const response = await fetch(`${API_URL}/api/jobs`, {
+        const data = await request('/api/jobs', {
+          auth: false,
           signal: controller.signal,
+          errorMessage: 'Jobs request failed.'
         });
-
-        if (!response.ok) {
-          throw new Error('Jobs request failed.');
-        }
-
-        const data = await response.json();
 
         if (
           !Array.isArray(data?.jobs) ||
@@ -43,8 +39,10 @@ function Jobs() {
               Number.isInteger(job.id) &&
               typeof job.title === 'string' &&
               typeof job.company === 'string' &&
-              (job.location == null || typeof job.location === 'string') &&
-              (job.type == null || typeof job.type === 'string')
+              (job.location == null ||
+                typeof job.location === 'string') &&
+              (job.type == null ||
+                typeof job.type === 'string')
           )
         ) {
           throw new Error('Invalid jobs response.');
@@ -53,10 +51,12 @@ function Jobs() {
         if (!controller.signal.aborted) {
           setJobs(data.jobs);
         }
+
       } catch {
         if (!controller.signal.aborted) {
           setError('Unable to load jobs. Please try again.');
         }
+
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -68,6 +68,7 @@ function Jobs() {
 
     return () => controller.abort();
   }, [attempt]);
+
 
   // Generate dropdown options from available jobs.
   const locations = [
@@ -131,7 +132,7 @@ function Jobs() {
     setSelectedCategory('');
   }
 
-  
+
   return (
     <div className="page jobs-page">
 
@@ -188,9 +189,8 @@ function Jobs() {
       )}
 
       <div
-        className={`jobs-browser ${
-          loading || error ? 'jobs-browser-single' : ''
-        }`}
+        className={`jobs-browser ${loading || error ? 'jobs-browser-single' : ''
+          }`}
       >
 
         {/* Filter sidebar */}

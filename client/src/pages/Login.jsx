@@ -3,8 +3,8 @@ import workspacePhoto from "../assets/sign-in-workspace.jpg";
 import "./Login.css";
 import Field from "../components/Field";
 import { Link, useNavigate } from "react-router-dom";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+import { login } from "../authApi";
+import { saveSession } from "../auth";
 
 function Login() {
   const navigate = useNavigate();
@@ -25,6 +25,7 @@ function Login() {
       [name]: value,
     }));
   }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -48,31 +49,21 @@ function Login() {
     try {
       setSubmitting(true);
 
-      const response = await fetch(`${API_URL}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
+      const data = await login(form);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setServerError(data.error || "Unable to sign in.");
-        return;
-      }
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      saveSession(data.token, data.user);
 
       navigate("/profile", { replace: true });
-    } catch {
+
+    } catch (error) {
       setServerError(
-        "Cannot reach the server. Make sure the backend is running."
+        error.message || "Unable to sign in."
       );
     } finally {
       setSubmitting(false);
     }
   }
+
 
   return (
     <div className="signin-site">

@@ -32,11 +32,25 @@ function formatDeadline(deadline) {
     });
 }
 
+function createMockToken() {
+  const header = btoa(JSON.stringify({
+    alg: 'HS256',
+    typ: 'JWT'
+  }));
+
+  const payload = btoa(JSON.stringify({
+    sub: 1,
+    role: 'job_seeker',
+    exp: Math.floor(Date.now() / 1000) + 3600
+  }));
+
+  return `${header}.${payload}.mock-signature`;
+}
+
 describe('US-13 - Deadline Reminders UI', () => {
 
   beforeEach(() => {
-    localStorage.setItem('token', 'test-token');
-
+    localStorage.setItem('token', createMockToken());
     localStorage.setItem(
       'user',
       JSON.stringify({ id: 1, role: 'job_seeker' })
@@ -93,7 +107,7 @@ describe('US-13 - Deadline Reminders UI', () => {
       expect.stringContaining('/api/reminders'),
       expect.objectContaining({
         headers: {
-          Authorization: 'Bearer test-token',
+          Authorization: `Bearer ${localStorage.getItem('token')}`
         },
       })
     );

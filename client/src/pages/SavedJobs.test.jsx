@@ -16,10 +16,24 @@ const savedJobs = [
   { id: 2, title: 'Frontend Developer', company: 'Acme', location: 'Montreal' },
   { id: 1, title: 'Backend Developer', company: 'Globex', location: 'Laval' },
 ];
+function createMockToken() {
+  const header = btoa(JSON.stringify({
+    alg: 'HS256',
+    typ: 'JWT'
+  }));
+
+  const payload = btoa(JSON.stringify({
+    sub: 1,
+    role: 'job_seeker',
+    exp: Math.floor(Date.now() / 1000) + 3600
+  }));
+
+  return `${header}.${payload}.mock-signature`;
+}
 
 describe('Saved Jobs page', () => {
   beforeEach(() => {
-    localStorage.setItem('token', 'test-token');
+    localStorage.setItem('token', createMockToken());
     localStorage.setItem('user', JSON.stringify({ id: 1, role: 'job_seeker' }));
   });
 

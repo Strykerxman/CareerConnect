@@ -5,8 +5,7 @@ import ApplyForm from '../components/ApplyForm.jsx';
 import SaveJobButton from '../components/SaveJobButton.jsx';
 import useSavedJobs from '../useSavedJobs';
 import { getDeadlineStatus } from '../utils/deadlines';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+import { request } from '../apiClient';
 
 function JobDetails() {
   const { id } = useParams();
@@ -18,6 +17,7 @@ function JobDetails() {
   const saved = useSavedJobs();
 
   // Always fetch the latest job information from the API
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -27,31 +27,28 @@ function JobDetails() {
       setJob(null);
 
       try {
-        const response = await fetch(`${API_URL}/api/jobs/${id}`, {
+        const data = await request(`/api/jobs/${id}`, {
+          auth: false,
           signal: controller.signal,
+          errorMessage: 'Request failed'
         });
 
-        if (response.status === 404) {
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error('Request failed');
-        }
-
-        const data = await response.json();
-
-        if (!data.job || String(data.job.id) !== id) {
+        if (!data?.job || String(data.job.id) !== id) {
           throw new Error('Invalid job response');
         }
 
         if (!controller.signal.aborted) {
           setJob(data.job);
         }
-      } catch {
-        if (!controller.signal.aborted) {
-          setError('Unable to load job details.');
-        }
+
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        // Preserve the existing Job not found state.
+        if (err.status === 404) return;
+
+        setError('Unable to load job details.');
+
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -63,6 +60,7 @@ function JobDetails() {
 
     return () => controller.abort();
   }, [id]);
+
 
   if (loading) {
     return (

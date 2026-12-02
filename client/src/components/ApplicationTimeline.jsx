@@ -1,59 +1,54 @@
 
 import React, { useEffect, useState } from 'react';
-
-const API_URL = 'http://localhost:4000';
+import { request } from '../apiClient';
 
 function ApplicationTimeline() {
   const [weeks, setWeeks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    const controller = new AbortController();
+  
+useEffect(() => {
+  const controller = new AbortController();
 
-    async function loadTimeline() {
-      try {
-        setLoading(true);
-        setError('');
+  async function loadTimeline() {
+    try {
+      setLoading(true);
+      setError('');
 
-        const token = localStorage.getItem('token');
-
-        const response = await fetch(
-          `${API_URL}/api/applications/stats/timeline`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            signal: controller.signal,
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error('Unable to load application timeline.');
+      const data = await request(
+        '/api/applications/stats/timeline',
+        {
+          signal: controller.signal,
+          errorMessage: 'Unable to load application timeline.'
         }
+      );
 
-        const data = await response.json();
+      if (!Array.isArray(data?.weeks)) {
+        throw new Error('Invalid timeline data.');
+      }
 
-        if (!Array.isArray(data.weeks)) {
-          throw new Error('Invalid timeline data.');
-        }
-
+      if (!controller.signal.aborted) {
         setWeeks(data.weeks);
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(err.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+      }
+
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setError(err.message);
+      }
+
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
       }
     }
+  }
 
-    loadTimeline();
+  loadTimeline();
 
-    return () => controller.abort();
-  }, []);
+  return () => controller.abort();
+}, []);
+
 
   function formatWeek(dateString) {
     const date = new Date(`${dateString}T00:00:00Z`);

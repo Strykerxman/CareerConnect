@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { getUser } from '../auth';
+import { getUser, clearSession } from '../auth';
 import NotificationsLink from './NotificationsLink';
 
 const navClass = ({ isActive }) =>
@@ -77,8 +77,7 @@ function AppLayout() {
   const navigate = useNavigate();
 
   function handleLogout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearSession();
     navigate('/login', { replace: true });
   }
 
@@ -94,9 +93,8 @@ function AppLayout() {
             </NavLink>
 
             <span
-              className={`role-badge ${
-                isRecruiter ? 'role-recruiter' : 'role-seeker'
-              }`}
+              className={`role-badge ${isRecruiter ? 'role-recruiter' : 'role-seeker'
+                }`}
             >
               {isRecruiter ? 'Recruiter' : 'Job Seeker'}
             </span>

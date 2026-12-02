@@ -1,5 +1,4 @@
-import { ApiError, request } from './recruiterJobsApi';
-
+import { ApiError, request } from './apiClient';
 // Tasks 17.4 / 17.5 - Calls for the Recommended Jobs page.
 
 const FITS = ['strong', 'good', 'stretch'];

@@ -1,21 +1,11 @@
+
 import { useEffect, useState } from 'react';
+import { getSeekerToken } from './auth';
+import { request } from './apiClient';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+// US-09 - Manage saved jobs.
+// RF-01.8 - Use centralized API and authentication utilities.
 
-// Saving jobs is only available to signed-in job seekers.
-function getSeekerToken() {
-  const token = localStorage.getItem('token');
-  if (!token) return null;
-
-  try {
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
-    return user?.role === 'job_seeker' ? token : null;
-  } catch {
-    return null;
-  }
-}
-
-// US-09 — Loads the user's saved jobs and saves/unsaves without reloading.
 export default function useSavedJobs() {
   const [token] = useState(getSeekerToken);
   const [savedJobs, setSavedJobs] = useState([]);
@@ -30,62 +20,74 @@ export default function useSavedJobs() {
 
     async function loadSavedJobs() {
       try {
-        const response = await fetch(`${API_URL}/api/saved-jobs`, {
-          headers: { Authorization: `Bearer ${token}` },
+        const data = await request('/api/saved-jobs', {
           signal: controller.signal,
+          errorMessage: 'Unable to load saved jobs.'
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || 'Unable to load saved jobs.');
-        }
-
         if (!controller.signal.aborted) {
-          setSavedJobs(data.savedJobs || []);
+          setSavedJobs(data?.savedJobs || []);
         }
+
       } catch (err) {
-        if (!controller.signal.aborted) setError(err.message);
+        if (!controller.signal.aborted) {
+          setError(err.message);
+        }
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     loadSavedJobs();
+
     return () => controller.abort();
   }, [token]);
 
-  const isSaved = jobId => savedJobs.some(job => job.id === jobId);
-  const isPending = jobId => pendingIds.includes(jobId);
+  const isSaved = jobId =>
+    savedJobs.some(job => job.id === jobId);
+
+  const isPending = jobId =>
+    pendingIds.includes(jobId);
 
   async function toggleSave(job) {
     if (!token || isPending(job.id)) return;
 
     const wasSaved = isSaved(job.id);
+
     setPendingIds(ids => [...ids, job.id]);
     setError('');
 
     try {
-      const response = await fetch(`${API_URL}/api/saved-jobs/${job.id}`, {
-        method: wasSaved ? 'DELETE' : 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      // A 404 on unsave means it was already removed, so the result is the same.
-      if (!response.ok && !(wasSaved && response.status === 404)) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Unable to update saved jobs.');
+      try {
+        await request(`/api/saved-jobs/${job.id}`, {
+          method: wasSaved ? 'DELETE' : 'POST',
+          errorMessage: 'Unable to update saved jobs.'
+        });
+      } catch (err) {
+        // An already removed job can be treated as unsaved.
+        if (!(wasSaved && err.status === 404)) {
+          throw err;
+        }
       }
 
       setSavedJobs(jobs =>
         wasSaved
           ? jobs.filter(item => item.id !== job.id)
-          : [job, ...jobs.filter(item => item.id !== job.id)]
+          : [
+              job,
+              ...jobs.filter(item => item.id !== job.id)
+            ]
       );
+
     } catch (err) {
       setError(err.message);
+
     } finally {
-      setPendingIds(ids => ids.filter(id => id !== job.id));
+      setPendingIds(ids =>
+        ids.filter(id => id !== job.id)
+      );
     }
   }
 
@@ -96,6 +98,6 @@ export default function useSavedJobs() {
     error,
     isSaved,
     isPending,
-    toggleSave,
+    toggleSave
   };
 }
