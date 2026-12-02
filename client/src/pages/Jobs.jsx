@@ -131,174 +131,286 @@ function Jobs() {
     setSelectedCategory('');
   }
 
+  
   return (
-    <div className="page">
-      <div className="page-header">
+    <div className="page jobs-page">
+
+      {/* Search banner */}
+      <header className="jobs-hero">
+        <span className="jobs-hero-eyebrow">
+          EXPLORE YOUR NEXT CAREER MOVE
+        </span>
+
         <h1>Jobs</h1>
-        <p>Discover available job opportunities.</p>
-      </div>
 
-      {!loading && !error && (
-        <div className="job-search">
-          <label htmlFor="job-search">Search jobs</label>
+        <h2>Find your next opportunity.</h2>
 
-          <input
-            id="job-search"
-            type="search"
-            placeholder="Search jobs by keyword..."
-            value={search}
-            onChange={event => setSearch(event.target.value)}
-          />
+        <p>
+          Discover available jobs that match your skills
+          and ambitions.
+        </p>
 
-          <div className="job-filter-grid">
-            <div>
-              <label htmlFor="location-filter">Location</label>
-              <select
-                id="location-filter"
-                value={selectedLocation}
-                onChange={event => setSelectedLocation(event.target.value)}
+        {!loading && !error && (
+          <div className="jobs-search-box">
+            <label htmlFor="job-search">Search jobs</label>
+
+            <div className="jobs-search-input">
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
               >
-                <option value="">All locations</option>
-                {locations.map(location => (
-                  <option key={location} value={location}>
-                    {location}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <circle cx="11" cy="11" r="7" />
+                <path d="m16 16 5 5" />
+              </svg>
 
-            <div>
-              <label htmlFor="type-filter">Job Type</label>
-              <select
-                id="type-filter"
-                value={selectedType}
-                onChange={event => setSelectedType(event.target.value)}
-              >
-                <option value="">All job types</option>
-                {types.map(type => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="category-filter">Category</label>
-              <select
-                id="category-filter"
-                value={selectedCategory}
-                onChange={event => setSelectedCategory(event.target.value)}
-              >
-                <option value="">All categories</option>
-                {categories.map(category => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
+              <input
+                id="job-search"
+                type="search"
+                placeholder="Search jobs by keyword..."
+                value={search}
+                onChange={event => setSearch(event.target.value)}
+              />
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Active filters and reset button */}
-      {!loading && !error && hasActiveFilters && (
-        <div className="active-filters">
-          <div className="active-filters-list">
-            <span className="active-filters-label">
-              Active filters:
-            </span>
-
-            {search.trim() && (
-              <span className="filter-chip">
-                Search: {search.trim()}
-              </span>
-            )}
-
-            {selectedLocation && (
-              <span className="filter-chip">
-                Location: {selectedLocation}
-              </span>
-            )}
-
-            {selectedType && (
-              <span className="filter-chip">
-                Type: {selectedType}
-              </span>
-            )}
-
-            {selectedCategory && (
-              <span className="filter-chip">
-                Category: {selectedCategory}
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="button secondary"
-            onClick={resetFilters}
-          >
-            Reset Filters
-          </button>
-        </div>
-      )}
-      {saved.error && (
-        <div className="banner error" role="alert">{saved.error}</div>
-      )}
-
-      <section
-        aria-label="Available opportunities"
-        aria-busy={loading}
-      >
-        {loading ? (
-          <p role="status">Loading jobs...</p>
-        ) : error ? (
-          <div className="banner error">
-            <p role="alert">{error}</p>
-
-            <button
-              className="button secondary"
-              type="button"
-              onClick={() => setAttempt(value => value + 1)}
-            >
-              Try again
-            </button>
-          </div>
-        ) : jobs.length === 0 ? (
-          <div className="card empty-state">
-            <h2>No jobs available yet</h2>
-            <p>Check back later for new opportunities.</p>
-          </div>
-        ) : filteredJobs.length === 0 ? (
-          <div className="card empty-state">
-            <h2>No jobs found</h2>
-            <p>No jobs match your current filters.</p>
-
-            <button
-              type="button"
-              className="button secondary"
-              onClick={resetFilters}
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <ul className="job-list">
-            {filteredJobs.map(job => (
-              <li key={job.id}>
-                <JobCard
-                  job={job}
-                  saved={saved.isSaved(job.id)}
-                  savePending={saved.isPending(job.id)}
-                  onToggleSave={saved.canSave ? saved.toggleSave : undefined}
-                />
-              </li>
-            ))}
-          </ul>
         )}
-      </section>
+      </header>
+
+      {saved.error && (
+        <div className="banner error" role="alert">
+          {saved.error}
+        </div>
+      )}
+
+      <div
+        className={`jobs-browser ${
+          loading || error ? 'jobs-browser-single' : ''
+        }`}
+      >
+
+        {/* Filter sidebar */}
+        {!loading && !error && (
+          <aside
+            className="jobs-filter-panel"
+            aria-label="Job filters"
+          >
+            <div className="jobs-filter-header">
+              <h2>Filters</h2>
+              <p>Refine your job search.</p>
+            </div>
+
+            <div className="jobs-filter-fields">
+
+              <div className="jobs-filter-field">
+                <label htmlFor="location-filter">
+                  Location
+                </label>
+
+                <select
+                  id="location-filter"
+                  value={selectedLocation}
+                  onChange={event =>
+                    setSelectedLocation(event.target.value)
+                  }
+                >
+                  <option value="">All locations</option>
+
+                  {locations.map(location => (
+                    <option key={location} value={location}>
+                      {location}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="jobs-filter-field">
+                <label htmlFor="type-filter">Job Type</label>
+
+                <select
+                  id="type-filter"
+                  value={selectedType}
+                  onChange={event =>
+                    setSelectedType(event.target.value)
+                  }
+                >
+                  <option value="">All job types</option>
+
+                  {types.map(type => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="jobs-filter-field">
+                <label htmlFor="category-filter">
+                  Category
+                </label>
+
+                <select
+                  id="category-filter"
+                  value={selectedCategory}
+                  onChange={event =>
+                    setSelectedCategory(event.target.value)
+                  }
+                >
+                  <option value="">All categories</option>
+
+                  {categories.map(category => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+            </div>
+
+            <div className="jobs-filter-footer">
+              <p>
+                Narrow your search to find relevant
+                opportunities.
+              </p>
+            </div>
+          </aside>
+        )}
+
+        {/* Job results */}
+        <section
+          className="jobs-results"
+          aria-label="Available opportunities"
+          aria-busy={loading}
+        >
+
+          {!loading && !error && (
+            <div className="jobs-results-header">
+              <h2>Available jobs</h2>
+
+              <span
+                className="jobs-result-count"
+                aria-live="polite"
+              >
+                {filteredJobs.length}{' '}
+                {filteredJobs.length === 1
+                  ? 'job found'
+                  : 'jobs found'}
+              </span>
+            </div>
+          )}
+
+          {/* Active filters */}
+          {!loading && !error && hasActiveFilters && (
+            <div className="active-filters">
+              <div className="active-filters-list">
+                <span className="active-filters-label">
+                  Active filters:
+                </span>
+
+                {search.trim() && (
+                  <span className="filter-chip">
+                    Search: {search.trim()}
+                  </span>
+                )}
+
+                {selectedLocation && (
+                  <span className="filter-chip">
+                    Location: {selectedLocation}
+                  </span>
+                )}
+
+                {selectedType && (
+                  <span className="filter-chip">
+                    Type: {selectedType}
+                  </span>
+                )}
+
+                {selectedCategory && (
+                  <span className="filter-chip">
+                    Category: {selectedCategory}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="button secondary"
+                onClick={resetFilters}
+              >
+                Reset Filters
+              </button>
+            </div>
+          )}
+
+          {/* Loading, error and empty states */}
+          {loading ? (
+            <div className="card jobs-loading-state">
+              <div
+                className="jobs-spinner"
+                aria-hidden="true"
+              />
+
+              <p role="status">Loading jobs...</p>
+            </div>
+          ) : error ? (
+            <div className="card jobs-error-state">
+              <h2>Something went wrong</h2>
+
+              <p role="alert">{error}</p>
+
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => setAttempt(value => value + 1)}
+              >
+                Try again
+              </button>
+            </div>
+          ) : jobs.length === 0 ? (
+            <div className="card empty-state jobs-empty-state">
+              <h2>No jobs available yet</h2>
+
+              <p>Check back later for new opportunities.</p>
+            </div>
+          ) : filteredJobs.length === 0 ? (
+            <div className="card empty-state jobs-empty-state">
+              <h2>No jobs found</h2>
+
+              <p>No jobs match your current filters.</p>
+
+              <button
+                type="button"
+                className="button secondary"
+                onClick={resetFilters}
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <ul className="job-list">
+              {filteredJobs.map(job => (
+                <li key={job.id}>
+                  <JobCard
+                    job={job}
+                    saved={saved.isSaved(job.id)}
+                    savePending={saved.isPending(job.id)}
+                    onToggleSave={
+                      saved.canSave
+                        ? saved.toggleSave
+                        : undefined
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
