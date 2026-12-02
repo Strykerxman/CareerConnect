@@ -5,11 +5,13 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 // Error carrying the HTTP status and, for validation failures, the server's
 // per-field messages ({ title: 'Enter the job title.' }).
 export class ApiError extends Error {
-  constructor(message, { status = 0, fieldErrors = null } = {}) {
+  constructor(message, { status = 0, fieldErrors = null, retryAfterSeconds = null } = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.fieldErrors = fieldErrors;
+    // Set when the server limits how often a request may be made (HTTP 429).
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -46,6 +48,7 @@ export async function request(path, { method = 'GET', body, signal, responseType
     throw new ApiError(data?.error || 'Something went wrong. Please try again.', {
       status: response.status,
       fieldErrors: data?.errors || null,
+      retryAfterSeconds: Number.isFinite(data?.retryAfterSeconds) ? data.retryAfterSeconds : null,
     });
   }
   return data;

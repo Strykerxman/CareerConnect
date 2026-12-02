@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { getUser } from '../auth';
@@ -72,6 +71,7 @@ function AppLayout() {
             )}
             {!isRecruiter && (
               <>
+                <NavLink to="/recommended-jobs" className={navClass}>Recommended</NavLink>
                 <NavLink to="/resumes" className={navClass}>Resumes</NavLink>
                 <NavLink to="/applications" className={navClass}>My Applications</NavLink>
                 <NavLink to="/application-stats" className={navClass}>Statistics</NavLink>
