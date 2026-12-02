@@ -267,4 +267,85 @@ describe('US-19 - Application Status History', () => {
 
     expect(history.body.history).toHaveLength(1);
   });
+
+  test('prevents job seekers from modifying application statuses', async () => {
+  const applicationId = await submitApplication();
+
+  const response = await updateStatus(
+    applicationId,
+    'Offered',
+    seekerToken
+  );
+
+  expect(response.status).toBe(403);
+
+  const history = await getHistory(applicationId);
+
+  expect(history.status).toBe(200);
+  expect(history.body.currentStatus).toBe('Applied');
+  expect(history.body.history).toHaveLength(1);
+});
+test('prevents unauthenticated application status updates', async () => {
+  const applicationId = await submitApplication();
+
+  const response = await request(app)
+    .patch(
+      `/api/recruiter/jobs/${jobId}/applications/${applicationId}`
+    )
+    .send({ status: 'Offered' });
+
+  expect(response.status).toBe(401);
+
+  const history = await getHistory(applicationId);
+
+  expect(history.status).toBe(200);
+  expect(history.body.currentStatus).toBe('Applied');
+  expect(history.body.history).toHaveLength(1);
+});
+test('preserves previous history records and timestamps', async () => {
+  const applicationId = await submitApplication();
+
+  const initial = await getHistory(applicationId);
+
+  expect(initial.status).toBe(200);
+
+  const originalRecord = initial.body.history[0];
+
+  expect((await updateStatus(
+    applicationId,
+    'Under Review'
+  )).status).toBe(200);
+
+  expect((await updateStatus(
+    applicationId,
+    'Interview'
+  )).status).toBe(200);
+
+  const updated = await getHistory(applicationId);
+
+  expect(updated.status).toBe(200);
+  expect(updated.body.history).toHaveLength(3);
+
+  expect(updated.body.history[0]).toEqual(originalRecord);
+
+  expect(
+    updated.body.history.map(item => item.status)
+  ).toEqual([
+    'Applied',
+    'Under Review',
+    'Interview'
+  ]);
+
+  const timestamps = updated.body.history.map(
+    item => item.changedAt
+  );
+
+  timestamps.forEach(timestamp => {
+    expect(timestamp).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
+    );
+  });
+
+  expect(timestamps).toEqual([...timestamps].sort());
+});
 });
