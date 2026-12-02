@@ -93,8 +93,11 @@ export default function ApplyForm({ jobId }) {
 
   if (!token) {
     return (
-      <section className="card">
+      <section className="card application-form">
         <h2>Apply for this job</h2>
+        <p className="application-form-intro">
+          Select a resume to submit your application.
+        </p>
         <p>Please sign in to submit your application.</p>
         <Link to="/login" className="button primary">Sign in</Link>
       </section>
@@ -113,7 +116,7 @@ export default function ApplyForm({ jobId }) {
   }
 
   return (
-    <section className="card">
+    <section className="card application-form">
       <h2>Apply for this job</h2>
 
       {error && <div className="banner error" role="alert">{error}</div>}
@@ -132,35 +135,36 @@ export default function ApplyForm({ jobId }) {
         </p>
       ) : (
         <>
-        <form onSubmit={handleApply}>
-          <label htmlFor="application-resume">Choose your resume</label>
+          <form
+            className="job-application-fields"
+            onSubmit={handleApply}
+          >            <label htmlFor="application-resume">Choose your resume</label>
 
-          <select
-            id="application-resume"
-            value={resumeId}
-            onChange={event => setResumeId(event.target.value)}
-            required
-          >
-            {resumes.map(resume => (
-              <option key={resume.id} value={resume.id}>
-                {resume.original_name}
-                {resume.is_primary ? ' (Primary)' : ''}
-              </option>
-            ))}
-          </select>
+            <select
+              id="application-resume"
+              value={resumeId}
+              onChange={event => setResumeId(event.target.value)}
+              required
+            >
+              {resumes.map(resume => (
+                <option key={resume.id} value={resume.id}>
+                  {resume.original_name}
+                  {resume.is_primary ? ' (Primary)' : ''}
+                </option>
+              ))}
+            </select>
 
-          <div style={{ marginTop: '16px' }}>
-            <button
+            <div className="job-application-actions">              <button
               type="submit"
-              className="button primary"
+              className="button primary job-apply-button"
               disabled={submitting || !resumeId}
             >
               {submitting ? 'Submitting...' : 'Apply Now'}
             </button>
-          </div>
-        </form>
-        <ResumeJobMatch key={`${jobId}-${resumeId}`} jobId={jobId} resumeId={resumeId}
-          resumeName={resumes.find(resume => String(resume.id) === resumeId)?.original_name || 'your resume'} />
+            </div>
+          </form>
+          <ResumeJobMatch key={`${jobId}-${resumeId}`} jobId={jobId} resumeId={resumeId}
+            resumeName={resumes.find(resume => String(resume.id) === resumeId)?.original_name || 'your resume'} />
         </>
       )}
     </section>

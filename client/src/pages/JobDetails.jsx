@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ApplyForm from '../components/ApplyForm.jsx';
 import SaveJobButton from '../components/SaveJobButton.jsx';
@@ -111,82 +111,123 @@ function JobDetails() {
   // Format the application deadline, if valid
   const formattedDeadline = deadlineStatus
     ? new Date(`${job.application_deadline}T00:00:00Z`)
-        .toLocaleDateString('en-US', {
-          timeZone: 'UTC',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        })
+      .toLocaleDateString('en-US', {
+        timeZone: 'UTC',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
     : null;
 
+
   return (
-    <main className="page">
+    <div className="page job-details-page">
+
       <Link to="/jobs" className="job-details-back">
         ← Back to Jobs
       </Link>
 
-      <div className="card job-details">
-        <div className="job-details-header">
-          <h1>{job.title}</h1>
+      {/* Job overview */}
+      <div className="card job-details job-details-hero">
 
-          <p className="job-details-company">
-            {job.company}
-          </p>
+        <div className="job-details-identity">
+          <div
+            className="job-details-avatar"
+            aria-hidden="true"
+          >
+            {job.company?.trim().charAt(0).toUpperCase() || '?'}
+          </div>
 
-          {metadata && (
-            <p className="job-meta">{metadata}</p>
-          )}
+          <div className="job-details-title">
+            <h1>{job.title}</h1>
 
-          {/* US-13: Display application deadline */}
-          {formattedDeadline && (
-            <p className="job-meta">
-              <strong>Application deadline: </strong>
-              <time dateTime={job.application_deadline}>
-                {formattedDeadline}
-              </time>
+            <p className="job-details-company">
+              {job.company}
             </p>
-          )}
 
-          {/* Task 13.4: Display deadline indicator */}
-          {deadlineStatus && (
-            <span
-              className={`deadline-badge deadline-${deadlineStatus.type}`}
-            >
-              {deadlineStatus.label}
-            </span>
-          )}
+            {metadata && (
+              <p className="job-meta">{metadata}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="job-details-toolbar">
+
+          <div className="job-details-deadline">
+
+            {formattedDeadline && (
+              <p className="job-meta">
+                <strong>Application deadline: </strong>
+                <time dateTime={job.application_deadline}>
+                  {formattedDeadline}
+                </time>
+              </p>
+            )}
+
+            {deadlineStatus && (
+              <span
+                className={
+                  `deadline-badge deadline-${deadlineStatus.type}`
+                }
+              >
+                {deadlineStatus.label}
+              </span>
+            )}
+          </div>
 
           {saved.canSave && (
             <div className="job-actions">
               <SaveJobButton
                 saved={saved.isSaved(job.id)}
-                pending={saved.loading || saved.isPending(job.id)}
+                pending={
+                  saved.loading || saved.isPending(job.id)
+                }
                 onToggle={() => saved.toggleSave(job)}
               />
             </div>
           )}
 
-          {saved.error && (
-            <div className="banner error" role="alert">
-              {saved.error}
-            </div>
-          )}
-
-          <ApplyForm key={job.id} jobId={job.id} />
         </div>
 
-        <div className="job-details-section">
-          <h2>Job Description</h2>
-          <p>{job.description || 'No description provided.'}</p>
-        </div>
+        {saved.error && (
+          <div className="banner error" role="alert">
+            {saved.error}
+          </div>
+        )}
 
-        <div className="job-details-section">
-          <h2>Requirements</h2>
-          <p>{job.requirements || 'No requirements provided.'}</p>
-        </div>
       </div>
-    </main>
+
+      {/* Main content */}
+      <div className="job-details-layout">
+
+        <div className="job-details-content">
+
+          <section className="card job-details-section">
+            <h2>Job Description</h2>
+
+            <p>
+              {job.description || 'No description provided.'}
+            </p>
+          </section>
+
+          <section className="card job-details-section">
+            <h2>Requirements</h2>
+
+            <p>
+              {job.requirements || 'No requirements provided.'}
+            </p>
+          </section>
+
+        </div>
+
+        {/* Application and AI comparison */}
+        <ApplyForm key={job.id} jobId={job.id} />
+
+      </div>
+
+    </div>
   );
 }
 
 export default JobDetails;
+
