@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './components/AppLayout';
@@ -18,6 +17,7 @@ import MyJobs from './pages/MyJobs';
 import JobForm from './pages/JobForm';
 import JobApplicants from './pages/JobApplicants';
 import Interviews from './pages/Interviews';
+import RecommendedJobs from './pages/RecommendedJobs';
 
 function App() {
   return (
@@ -45,6 +45,7 @@ function App() {
           {/* Job-seeker-only pages */}
           <Route element={<RequireAuth role="job_seeker" />}>
             <Route path="/resumes" element={<Resumes />} />
+            <Route path="/recommended-jobs" element={<RecommendedJobs />} />
             <Route path="/applications" element={<MyApplications />} />
             <Route path="/saved-jobs" element={<SavedJobs />} />
             <Route path="/reminders" element={<Reminders />} />

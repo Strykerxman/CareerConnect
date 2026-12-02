@@ -220,3 +220,25 @@ Creation takes `applicationId`, `scheduledAt`, `durationMinutes`, `location`, an
 future time and include a UTC offset or `Z`; the server normalizes them to UTC. Malformed
 input returns 400, inaccessible applications or interviews return 404, and attempts to
 change a cancelled or past interview return 409.
+
+## Job recommendations
+
+US-17. `POST /api/recommendations` returns AI job recommendations for the signed-in job seeker. It
+changes no table: nothing is stored. The request and response, the validation rules, the limitations,
+privacy and the model configuration are documented in [AI-RECOMMENDATIONS.md](AI-RECOMMENDATIONS.md).
+
+### Tests (Task 17.6)
+
+Run `npm test` in `server` and in `client`. Recommendation tests never call the real Gemini service.
+
+| File | What it checks |
+| --- | --- |
+| `server/tests/recommendations-integration.test.js` | The whole route with only the Gemini client faked: the data sent to Gemini (redaction, eligible jobs, prompt, schema), validation and explanations, every kind of Gemini failure, limits, access rules, and that nothing is stored or logged |
+| `server/tests/job-recommendations.test.js` | The prompt service and the route with the service replaced |
+| `server/tests/recommendation-explanations.test.js` | Validation rules and explanation text |
+| `server/tests/recommendation-inputs.test.js`, `recommendation-edge-cases.test.js` | Gathering profile, resume and jobs, and edge cases |
+| `server/tests/ai-request-guard.test.js` | One request at a time and the request limit |
+| `client/src/pages/RecommendedJobs.test.jsx` | The page: consent, loading, cancelling, every error, keyboard use and accessibility |
+| `client/src/components/RecommendationCard.test.jsx` | The card, including that server text is never shown as markup |
+| `client/src/recommendationsApi.test.js`, `recruiterJobsApi.test.js` | Response checking, consent storage, `request()` and `ApiError` |
+| `client/src/test/RecommendedJobs.routes.test.jsx` | The page inside the real app: access rules, navigation link, the journey to a job, and logging out |

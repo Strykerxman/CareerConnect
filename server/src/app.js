@@ -18,6 +18,7 @@ function createApp() {
   app.use('/api/reminders', require('./routes/reminders')); // Task 13.2 - Application deadline reminders
   app.use('/api/notifications', require('./routes/notifications')); // Task 16.2 - In-app notifications
   app.use('/api/interviews', require('./routes/interviews'));
+  app.use('/api/recommendations', require('./routes/recommendations')); // Task 17.3 - AI job recommendations
 
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
   // eslint-disable-next-line no-unused-vars
