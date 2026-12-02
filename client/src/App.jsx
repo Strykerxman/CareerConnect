@@ -35,12 +35,8 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/jobs" element={<Jobs />} />
           <Route path="/jobs/:id" element={<JobDetails />} />
-          <Route path="/applications" element={<MyApplications />} />
-          <Route path="/saved-jobs" element={<SavedJobs />} />
-          <Route path="/reminders" element={<Reminders />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/interviews" element={<Interviews />} />
-          <Route path="/application-stats" element={<ApplicationStats />} />
 
           {/* Job-seeker-only pages */}
           <Route element={<RequireAuth role="job_seeker" />}>
