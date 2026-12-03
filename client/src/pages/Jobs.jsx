@@ -1,7 +1,26 @@
+import { canonicalizeLocation } from '../data/locationNormalization';
+import { normalizeLocation } from '../data/locations';
 import React, { useEffect, useState } from 'react';
 import JobCard from '../components/JobCard';
 import useSavedJobs from '../useSavedJobs';
 import { request } from '../apiClient';
+import LocationAutocomplete from '../components/LocationAutocomplete';
+import { getDeadlineStatus } from '../utils/deadlines';
+
+const deadlineOptions = {
+  '': 'All deadlines',
+  soon: 'Closing soon',
+  past: 'Past deadline',
+  none: 'No deadline',
+};
+
+function matchesDeadline(deadline, filter, now) {
+  if (!filter) return true;
+  if (filter === 'none') return deadline == null || deadline === '';
+  const status = getDeadlineStatus(deadline, now)?.type;
+  if (filter === 'soon') return status === 'today' || status === 'soon';
+  return filter === 'past' && status === 'expired';
+}
 
 function Jobs() {
   const [jobs, setJobs] = useState([]);
@@ -11,8 +30,10 @@ function Jobs() {
 
   const [search, setSearch] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('');
+  const [locationQuery, setLocationQuery] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedDeadline, setSelectedDeadline] = useState('');
   const saved = useSavedJobs();
 
 
@@ -72,7 +93,9 @@ function Jobs() {
 
   // Generate dropdown options from available jobs.
   const locations = [
-    ...new Set(jobs.map(job => job.location).filter(Boolean)),
+    ...new Set(jobs
+      .map(job => canonicalizeLocation(job.location))
+      .filter(Boolean)),
   ].sort();
 
   const types = [
@@ -85,6 +108,7 @@ function Jobs() {
 
   // Apply keyword and dropdown filters together.
   const searchValue = search.trim().toLowerCase();
+  const now = new Date();
 
   const filteredJobs = jobs.filter(job => {
     const matchesSearch =
@@ -99,10 +123,21 @@ function Jobs() {
         job.category,
       ].some(value =>
         String(value || '').toLowerCase().includes(searchValue)
+      ) ||
+      (
+        normalizeLocation(search).length > 0 &&
+        (
+          normalizeLocation(
+            canonicalizeLocation(job.location)
+          ).includes(normalizeLocation(search)) ||
+          canonicalizeLocation(search) ===
+          canonicalizeLocation(job.location)
+        )
       );
 
     const matchesLocation =
-      !selectedLocation || job.location === selectedLocation;
+      !selectedLocation ||
+      canonicalizeLocation(job.location) === selectedLocation;
 
     const matchesType =
       !selectedType || job.type === selectedType;
@@ -114,7 +149,8 @@ function Jobs() {
       matchesSearch &&
       matchesLocation &&
       matchesType &&
-      matchesCategory
+      matchesCategory &&
+      matchesDeadline(job.application_deadline, selectedDeadline, now)
     );
   });
 
@@ -122,14 +158,16 @@ function Jobs() {
     search.trim() !== '' ||
     selectedLocation !== '' ||
     selectedType !== '' ||
-    selectedCategory !== '';
+    selectedCategory !== '' ||
+    selectedDeadline !== '';
 
-  // Reset all four filters at once.
   function resetFilters() {
     setSearch('');
     setSelectedLocation('');
+    setLocationQuery('');
     setSelectedType('');
     setSelectedCategory('');
+    setSelectedDeadline('');
   }
 
 
@@ -199,37 +237,37 @@ function Jobs() {
             className="jobs-filter-panel"
             aria-label="Job filters"
           >
-            <div className="jobs-filter-header">
-              <h2>Filters</h2>
-              <p>Refine your job search.</p>
-            </div>
 
             <div className="jobs-filter-fields">
 
+              {/* Location */}
               <div className="jobs-filter-field">
                 <label htmlFor="location-filter">
                   Location
                 </label>
 
-                <select
+                <LocationAutocomplete
                   id="location-filter"
-                  value={selectedLocation}
-                  onChange={event =>
-                    setSelectedLocation(event.target.value)
-                  }
-                >
-                  <option value="">All locations</option>
-
-                  {locations.map(location => (
-                    <option key={location} value={location}>
-                      {location}
-                    </option>
-                  ))}
-                </select>
+                  value={locationQuery}
+                  selectedValue={selectedLocation}
+                  availableLocations={locations}
+                  placeholder="Search locations..."
+                  onChange={value => {
+                    setLocationQuery(value);
+                    setSelectedLocation('');
+                  }}
+                  onSelect={location => {
+                    setLocationQuery(location);
+                    setSelectedLocation(location);
+                  }}
+                />
               </div>
 
+              {/* Job Type */}
               <div className="jobs-filter-field">
-                <label htmlFor="type-filter">Job Type</label>
+                <label htmlFor="type-filter">
+                  Job Type
+                </label>
 
                 <select
                   id="type-filter"
@@ -248,6 +286,7 @@ function Jobs() {
                 </select>
               </div>
 
+              {/* Category */}
               <div className="jobs-filter-field">
                 <label htmlFor="category-filter">
                   Category
@@ -270,7 +309,21 @@ function Jobs() {
                 </select>
               </div>
 
+              <div className="jobs-filter-field">
+                <label htmlFor="deadline-filter">Deadline</label>
+                <select
+                  id="deadline-filter"
+                  value={selectedDeadline}
+                  onChange={event => setSelectedDeadline(event.target.value)}
+                >
+                  {Object.entries(deadlineOptions).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </div>
+
             </div>
+
 
             <div className="jobs-filter-footer">
               <p>
@@ -333,6 +386,11 @@ function Jobs() {
                 {selectedCategory && (
                   <span className="filter-chip">
                     Category: {selectedCategory}
+                  </span>
+                )}
+                {selectedDeadline && (
+                  <span className="filter-chip">
+                    Deadline: {deadlineOptions[selectedDeadline]}
                   </span>
                 )}
               </div>

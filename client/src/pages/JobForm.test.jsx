@@ -90,34 +90,80 @@ describe('JobForm', () => {
     });
 
     it('posts trimmed values with the auth token, then returns to the list', async () => {
-      const spy = mockApi({
-        'GET /api/profile': () => reply(200, { profile: { company_name: 'Acme' } }),
-        'POST /api/recruiter/jobs': () => reply(201, { job: existingJob }),
-      });
-      renderAt('/recruiter/jobs/new');
-      await screen.findByDisplayValue('Acme');
+  const spy = mockApi({
+    'GET /api/profile': () => reply(200, {
+      profile: { company_name: 'Acme' }
+    }),
+    'POST /api/recruiter/jobs': () => reply(201, {
+      job: existingJob
+    }),
+  });
 
-      await userEvent.type(screen.getByLabelText(/job title/i), '  Backend Developer  ');
-      await userEvent.type(screen.getByLabelText('Location'), 'Montreal');
-      await userEvent.type(screen.getByLabelText('Job type'), 'Full-time');
-      await userEvent.type(screen.getByLabelText(/description/i), 'Build APIs.');
-      await userEvent.click(screen.getByRole('button', { name: 'Publish job' }));
+  renderAt('/recruiter/jobs/new');
 
-      expect(await screen.findByRole('heading', { name: 'Postings list' })).toBeInTheDocument();
-      expect(sentBody(spy, 'POST', '/api/recruiter/jobs')).toEqual({
-        title: 'Backend Developer',
-        company: 'Acme',
-        location: 'Montreal',
-        type: 'Full-time',
-        category: '',
-        description: 'Build APIs.',
-        requirements: '',
-        application_deadline: '',
-        status: 'open',
-      });
-      const post = spy.mock.calls.find(([, o]) => o?.method === 'POST');
-      expect(post[1].headers.Authorization).toBe(`Bearer ${localStorage.getItem('token')}`);
-    });
+  await screen.findByDisplayValue('Acme');
+
+  await userEvent.type(
+    screen.getByLabelText(/job title/i),
+    '  Backend Developer  '
+  );
+
+  await userEvent.type(
+    screen.getByLabelText('Location'),
+    'Montreal'
+  );
+
+  // Select the standardized location.
+  await userEvent.click(
+    await screen.findByRole('option', {
+      name: /Montréal.*QC.*Canada/i
+    })
+  );
+
+  await userEvent.type(
+    screen.getByLabelText('Job type'),
+    'Full-time'
+  );
+
+  await userEvent.type(
+    screen.getByLabelText(/description/i),
+    'Build APIs.'
+  );
+
+  await userEvent.click(
+    screen.getByRole('button', {
+      name: 'Publish job'
+    })
+  );
+
+  expect(
+    await screen.findByRole('heading', {
+      name: 'Postings list'
+    })
+  ).toBeInTheDocument();
+
+  expect(
+    sentBody(spy, 'POST', '/api/recruiter/jobs')
+  ).toEqual({
+    title: 'Backend Developer',
+    company: 'Acme',
+    location: 'Montréal, QC, Canada',
+    type: 'Full-time',
+    category: '',
+    description: 'Build APIs.',
+    requirements: '',
+    application_deadline: '',
+    status: 'open',
+  });
+
+  const post = spy.mock.calls.find(
+    ([, o]) => o?.method === 'POST'
+  );
+
+  expect(post[1].headers.Authorization).toBe(
+    `Bearer ${localStorage.getItem('token')}`
+  );
+});
 
     it('defaults to open and can be saved as closed without publishing', async () => {
       const spy = mockApi({

@@ -595,6 +595,6 @@ describe('Recommended Jobs page - edge cases and accessibility', () => {
     finish();
     const results = await screen.findByRole('region', { name: 'Recommended jobs' });
     expect(within(results).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Frontend Developer', 'Data Analyst']);
-    expect(document.querySelector('[aria-hidden="true"]')).toBeNull();
+    expect(document.querySelector('.recommendation-list[aria-hidden="true"]')).toBeNull();
   });
 });

@@ -37,11 +37,11 @@ const sampleJobs = [
   }
 ];
 
-function renderJobsWithData() {
+function renderJobsWithData(jobs = sampleJobs) {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue({
     ok: true,
     json: async () => ({
-      jobs: sampleJobs,
+      jobs,
       savedJobs: []
     })
   });
@@ -55,6 +55,7 @@ function renderJobsWithData() {
 
 describe('Jobs page', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -146,6 +147,11 @@ describe('Jobs page', () => {
     fireEvent.change(screen.getByLabelText('Location'), {
       target: { value: 'Montreal' }
     });
+    fireEvent.click(
+      screen.getByRole('option', {
+        name: /Montreal/i
+      })
+    );
 
     expect(screen.getByText('2 jobs found')).toBeInTheDocument();
 
@@ -164,6 +170,43 @@ describe('Jobs page', () => {
     expect(screen.getByLabelText('Location')).toHaveValue('');
 
     expect(screen.getAllByRole('article')).toHaveLength(3);
+  });
+
+  it('filters by UTC deadline, combines with search, and resets to all deadlines', async () => {
+    // It is already January 1 in UTC, even where the local date is still December 31.
+    vi.setSystemTime(new Date('2027-01-01T00:30:00Z'));
+    renderJobsWithData([
+      { ...sampleJobs[0], id: 1, title: 'Yesterday', application_deadline: '2026-12-31' },
+      { ...sampleJobs[0], id: 2, title: 'Due today', application_deadline: '2027-01-01' },
+      { ...sampleJobs[0], id: 3, title: 'In three days', application_deadline: '2027-01-04' },
+      { ...sampleJobs[0], id: 4, title: 'In four days', application_deadline: '2027-01-05' },
+      { ...sampleJobs[0], id: 5, title: 'Rolling', application_deadline: null },
+      { ...sampleJobs[0], id: 6, title: 'Legacy listing' },
+    ]);
+    const deadline = await screen.findByRole('combobox', { name: 'Deadline' });
+    function selectDeadline(label) {
+      const option = within(deadline).getByRole('option', { name: label });
+      fireEvent.change(deadline, { target: { value: option.value } });
+    }
+    function visibleTitles() {
+      return screen.getAllByRole('article').map(card => within(card).getByRole('heading').textContent);
+    }
+
+    expect(deadline).toHaveDisplayValue('All deadlines');
+    expect(visibleTitles()).toHaveLength(6);
+    selectDeadline('Closing soon');
+    expect(visibleTitles()).toEqual(['Due today', 'In three days']);
+    selectDeadline('Past deadline');
+    expect(visibleTitles()).toEqual(['Yesterday']);
+    selectDeadline('No deadline');
+    expect(visibleTitles()).toEqual(['Rolling', 'Legacy listing']);
+
+    fireEvent.change(screen.getByLabelText('Search jobs'), { target: { value: 'Legacy' } });
+    expect(visibleTitles()).toEqual(['Legacy listing']);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Filters' }));
+    expect(deadline).toHaveDisplayValue('All deadlines');
+    expect(screen.getByLabelText('Search jobs')).toHaveValue('');
+    expect(visibleTitles()).toHaveLength(6);
   });
 
 });
