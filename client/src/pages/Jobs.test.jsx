@@ -146,6 +146,11 @@ describe('Jobs page', () => {
     fireEvent.change(screen.getByLabelText('Location'), {
       target: { value: 'Montreal' }
     });
+    fireEvent.click(
+      screen.getByRole('option', {
+        name: /Montreal/i
+      })
+    );
 
     expect(screen.getByText('2 jobs found')).toBeInTheDocument();
 
