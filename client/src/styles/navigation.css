@@ -61,6 +61,12 @@
 
 /* Main navigation */
 
+.nav-notification-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 .navigation {
   display: flex;
   align-items: center;
