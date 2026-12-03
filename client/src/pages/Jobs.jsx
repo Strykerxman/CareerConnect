@@ -5,6 +5,22 @@ import JobCard from '../components/JobCard';
 import useSavedJobs from '../useSavedJobs';
 import { request } from '../apiClient';
 import LocationAutocomplete from '../components/LocationAutocomplete';
+import { getDeadlineStatus } from '../utils/deadlines';
+
+const deadlineOptions = {
+  '': 'All deadlines',
+  soon: 'Closing soon',
+  past: 'Past deadline',
+  none: 'No deadline',
+};
+
+function matchesDeadline(deadline, filter, now) {
+  if (!filter) return true;
+  if (filter === 'none') return deadline == null || deadline === '';
+  const status = getDeadlineStatus(deadline, now)?.type;
+  if (filter === 'soon') return status === 'today' || status === 'soon';
+  return filter === 'past' && status === 'expired';
+}
 
 function Jobs() {
   const [jobs, setJobs] = useState([]);
@@ -17,6 +33,7 @@ function Jobs() {
   const [locationQuery, setLocationQuery] = useState('');
   const [selectedType, setSelectedType] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedDeadline, setSelectedDeadline] = useState('');
   const saved = useSavedJobs();
 
 
@@ -91,6 +108,7 @@ function Jobs() {
 
   // Apply keyword and dropdown filters together.
   const searchValue = search.trim().toLowerCase();
+  const now = new Date();
 
   const filteredJobs = jobs.filter(job => {
     const matchesSearch =
@@ -131,7 +149,8 @@ function Jobs() {
       matchesSearch &&
       matchesLocation &&
       matchesType &&
-      matchesCategory
+      matchesCategory &&
+      matchesDeadline(job.application_deadline, selectedDeadline, now)
     );
   });
 
@@ -139,15 +158,16 @@ function Jobs() {
     search.trim() !== '' ||
     selectedLocation !== '' ||
     selectedType !== '' ||
-    selectedCategory !== '';
+    selectedCategory !== '' ||
+    selectedDeadline !== '';
 
-  // Reset all four filters at once.
   function resetFilters() {
     setSearch('');
     setSelectedLocation('');
     setLocationQuery('');
     setSelectedType('');
     setSelectedCategory('');
+    setSelectedDeadline('');
   }
 
 
@@ -289,6 +309,19 @@ function Jobs() {
                 </select>
               </div>
 
+              <div className="jobs-filter-field">
+                <label htmlFor="deadline-filter">Deadline</label>
+                <select
+                  id="deadline-filter"
+                  value={selectedDeadline}
+                  onChange={event => setSelectedDeadline(event.target.value)}
+                >
+                  {Object.entries(deadlineOptions).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </div>
+
             </div>
 
 
@@ -353,6 +386,11 @@ function Jobs() {
                 {selectedCategory && (
                   <span className="filter-chip">
                     Category: {selectedCategory}
+                  </span>
+                )}
+                {selectedDeadline && (
+                  <span className="filter-chip">
+                    Deadline: {deadlineOptions[selectedDeadline]}
                   </span>
                 )}
               </div>
