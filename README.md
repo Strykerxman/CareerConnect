@@ -53,6 +53,30 @@ npm run dev
 
 Vite serves the client at `http://localhost:5173` by default. Run the client and server together for the complete application.
 
+### Shared sample postings
+
+To load the team's fictional job catalog, register a recruiter in the app (or use an existing
+local recruiter). From the repository root, run the following with that recruiter's email:
+
+```bash
+npm --prefix server run seed:jobs -- recruiter@example.com
+```
+
+Each teammate runs this once against their own local database. Git shares the catalog, not
+the SQLite database: later edits, saves, and applications stay local. If everyone uses the
+same development API/database, seed it once for one recruiter instead.
+
+- **Browse Jobs:** 10 open postings cover five employment types. Try filtering by Toronto
+  and Contract to find **Backend API Developer**, a posting with no deadline.
+- **Reminders:** On the day you seed, save **Frontend Developer** as a job seeker; its deadline
+  is tomorrow (UTC). **GIS Mapping Intern** is open but already past its deadline.
+- **Recruiter Dashboard:** The owner sees all 12 postings, including two closed ones. Apply
+  to an open job with a resume from a separate job-seeker account to test applicant review.
+
+Rerunning for the same recruiter skips existing sample jobs, even after you edit or close
+them. It does not reset deadlines or change manually created postings. Seeding a different
+recruiter creates a separate set.
+
 ## Local quality checks
 
 Run the same checks used by CI before opening a pull request:

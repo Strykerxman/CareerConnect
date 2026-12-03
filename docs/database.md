@@ -133,11 +133,10 @@ Search currently filters the open-posting list in application code using
 JavaScript lowercase matching, including accented case pairs. Pagination and
 database search indexing can be added if the list grows.
 
-Job creation/editing, a dedicated details endpoint, and location/category filters
-are separate tasks. To validate the backend, run `npm test` in `server/`;
+To validate the backend, run `npm test` in `server/`;
 `server/tests/jobs.test.js` inserts fixtures into an isolated in-memory database
 and exercises the HTTP endpoint. A fresh development database returns an empty
-list until postings are added by a future posting-management feature or manually.
+list until a recruiter creates postings or you load the [shared sample postings](../README.md#shared-sample-postings).
 
 ## Saved jobs API
 
