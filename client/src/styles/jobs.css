@@ -500,6 +500,27 @@
   min-height: 42px;
 }
 
+.save-job-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.save-job-button svg {
+  flex-shrink: 0;
+}
+
+.modern-job-card .job-card-details svg {
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .modern-job-card .job-card-details:hover svg {
+    transform: translateX(3px);
+  }
+}
+
 /* Responsive design */
 
 @media (max-width: 500px) {
@@ -533,6 +554,14 @@
   }
 
   .modern-job-card:hover {
+    transform: none;
+  }
+
+  .modern-job-card .job-card-details svg {
+    transition: none;
+  }
+
+  .modern-job-card .job-card-details:hover svg {
     transform: none;
   }
 }

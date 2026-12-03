@@ -3,12 +3,25 @@ function SaveJobButton({ saved, pending, onToggle }) {
   return (
     <button
       type="button"
-      className={saved ? 'button primary' : 'button secondary'}
+      className={`button save-job-button ${saved ? 'primary' : 'secondary'}`}
       aria-pressed={saved}
       disabled={pending}
       onClick={onToggle}
     >
-      {saved ? 'Saved' : 'Save'}
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill={saved ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M6 3.75h12v17l-6-4-6 4z" />
+      </svg>
+      <span>{saved ? 'Saved' : 'Save'}</span>
     </button>
   );
 }
