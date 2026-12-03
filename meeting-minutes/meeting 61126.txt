@@ -1,0 +1,26 @@
+meeting 6/11/26
+attendance: all
+
+whats left:
+add acceptance test job application status display
+ensure applications are per user and not shared
+
+goals for this sprint: clean up past features and make sure to clean up project board for clarity. important: improve recruiter functions like job postings functionality.
+
+sprint 3 user stories:
+
+US-15 AI-assisted resume feedback - Sam
+-> As a job seeker, I want to receive AI assisted feedback on my resume so that I can identify parts of my resume that could need improvement
+
+(HIGH IMPORTANCE) US-14 Create and manage job postings (as a recruiter) from last sprint too - Vincent/Ben
+-> As a recruiter, I want to create, edit and remove job postings so that I can manage available opportunities
+
+-> 2 people assigned as big part and combines frontend, backend, filtering...
+
+US-13 Application deadline reminders - Daryl
+-> As a job seeker, I want to receive reminders about upcoming application deadlines so that I don't miss opportunities
+
+US-12 Application statistics dashboard - Philip
+-> As a job seeker, I want to view statistics about my submitted applications so that I can better understand my search progress
+
+

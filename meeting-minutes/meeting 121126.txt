@@ -1,0 +1,15 @@
+meeting 12/11/26
+
+progress:
+Ai assisted working
+Deadline reminders working
+Job recruiter post management working 
+-> can view applicants, filter, update
+-> separate different recruiters as users, bc all applications are seen by any recruiter
+-> remove redundant buttons that lead to error pages
+
+statistics 80%
+
+everyone did their part, just need to make sure merge into dev, app functions properly
+
+Xavier: update readme with new functionalities, start planning sprint 4 US, Tasks and assignment, verify acceptance tests

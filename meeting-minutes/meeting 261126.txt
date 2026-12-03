@@ -1,0 +1,58 @@
+meeting 26/11/26
+attendance: all
+
+need new AI (maybe non-AI?) feature
+ben: match percentage score resume vs job posting for applicants
+-> to be approved by TA according to guidelines...
+
+need static analysis tool integrated in CI for bugs, code smells
+
+sprint 4 objectives:
+- review code organization
+- ensure respects software eng best practices
+- add new static analysis tool to CI pipeline
+- full website deep dive for finding edge case bugs
+
+us-17 : AI powered job matching (Vincent)
+recommend job postings based on profile and resume
+ai simpler than ML here
+- retrieve seeker profile and resumes
+- retrieve available jobs
+- prompt gemini implemented with backend
+- create recommended jobs frontend UI
+
+acceptance test:
+	steps:
+	
+
+us-18 : Interview scheduling and management (Daryl)
+- create interview table
+- implement API with time, day
+- implement frontend form
+- display upcoming interviews to seeker
+- integrate with notifications and reminders
+- add rescheduling and cancellation
+
+acceptance test:
+	steps:
+	1. A recruiter assigns a time&day to a job seeker's application
+	2. The job seeker sees the interview on their dashboard
+	3. The job recruiter sees the interview on their dashboard
+	4. The interview schedule is updated for both when rescheduled and notified
+	5. The interview is removed and notified when cancelled
+
+expected: the interview appears on the job seeker side as well as the recruiters dashboard
+with the updated time and day
+
+us-19 : Application status history (Philip)
+- create status history table
+- record recruiter status changes and timestamps
+- implement to API
+- create history frontend UI
+
+acceptance test:
+	steps:
+	1. Seeker applies to job
+	2. Recruiter requests to interview
+	3. Seeker sees status change on UI
+	
