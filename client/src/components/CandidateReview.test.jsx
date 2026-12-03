@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CandidateReview from './CandidateReview';
 import { getCandidateReview, getSubmittedResume } from '../recruiterJobsApi';
 
-vi.mock('../recruiterJobsApi', () => ({ getCandidateReview: vi.fn(), getSubmittedResume: vi.fn() }));
+vi.mock('../recruiterJobsApi', () => ({ getCandidateReview: vi.fn(), getSubmittedResume: vi.fn(), getApplicantSummary: vi.fn() }));
 const details = {
   candidate: { fullName: 'Ada Candidate', headline: 'Software student', location: 'Montreal',
     bio: 'I build apps.', skills: ['React', 'Node.js'], linkedinUrl: 'https://www.linkedin.com/in/ada' },

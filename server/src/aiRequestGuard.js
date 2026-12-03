@@ -19,7 +19,7 @@ function describeWait(seconds) {
   return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
 }
 
-function createGuard({ limit = 10, windowMs = 10 * 60 * 1000, now = Date.now } = {}) {
+function createGuard({ limit = 10, windowMs = 10 * 60 * 1000, now = Date.now, action = 'asked for recommendations' } = {}) {
   const running = new Set();
   const starts = new Map(); // user -> start times inside the window
 
@@ -44,7 +44,7 @@ function createGuard({ limit = 10, windowMs = 10 * 60 * 1000, now = Date.now } =
       starts.set(key, recent);
       const wait = Math.max(1, Math.ceil((recent[0] + windowMs - time) / 1000));
       throw new RateLimitError(
-        `You have asked for recommendations several times recently. Please try again in ${describeWait(wait)}.`,
+        `You have ${action} several times recently. Please try again in ${describeWait(wait)}.`,
         wait
       );
     }
@@ -74,4 +74,11 @@ const recommendationGuard = createGuard({
   windowMs: (Number(process.env.RECOMMENDATION_WINDOW_MINUTES) || 10) * 60 * 1000,
 });
 
-module.exports = { createGuard, recommendationGuard, RateLimitError };
+// Recruiters often review a whole list of applicants, so they get a larger allowance.
+const applicantSummaryGuard = createGuard({
+  limit: Number(process.env.APPLICANT_SUMMARY_LIMIT) || 30,
+  windowMs: (Number(process.env.APPLICANT_SUMMARY_WINDOW_MINUTES) || 10) * 60 * 1000,
+  action: 'requested applicant summaries',
+});
+
+module.exports = { createGuard, recommendationGuard, applicantSummaryGuard, RateLimitError };
