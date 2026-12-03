@@ -39,6 +39,17 @@ const FeedbackSchema = z.object({
 // Gemini accepts JSON Schema without the `$schema` keyword.
 const { $schema, ...RESPONSE_SCHEMA } = z.toJSONSchema(FeedbackSchema);
 
+// Gemini rejects response schemas with many length/item limits ("too many states").
+// Send it the shape only; callers still validate the full limits with zod afterwards.
+const SCHEMA_LIMITS = ['minLength', 'maxLength', 'minItems', 'maxItems', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum'];
+function toGeminiSchema(schema) {
+  if (Array.isArray(schema)) return schema.map(toGeminiSchema);
+  if (!schema || typeof schema !== 'object') return schema;
+  return Object.fromEntries(Object.entries(schema)
+    .filter(([key]) => key !== '$schema' && !SCHEMA_LIMITS.includes(key))
+    .map(([key, value]) => [key, toGeminiSchema(value)]));
+}
+
 // Raised when feedback cannot be produced. `status` is the HTTP status for the client.
 class FeedbackError extends Error {
   constructor(status, message) {
@@ -138,4 +149,4 @@ async function analyzeResume(text, options) {
   return feedback.data;
 }
 
-module.exports = { analyzeResume, analyzeStructured, redactContactInfo, FeedbackError, FeedbackSchema };
+module.exports = { analyzeResume, analyzeStructured, redactContactInfo, toGeminiSchema, FeedbackError, FeedbackSchema };
