@@ -1,3 +1,6 @@
+import LocationAutocomplete from '../components/LocationAutocomplete';
+import { canonicalizeLocation } from '../data/locationNormalization';
+import { isKnownLocation } from '../data/locations';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getCompanyName, getMyJob, createJob, updateJob } from '../recruiterJobsApi';
@@ -100,6 +103,7 @@ function JobForm() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState(EMPTY_FORM);
+  const [originalLocation, setOriginalLocation] = useState('');
   const [status, setStatus] = useState('open');
   const [errors, setErrors] = useState({});
   const [banner, setBanner] = useState('');
@@ -124,6 +128,7 @@ function JobForm() {
     getMyJob(id, { signal: controller.signal })
       .then(({ job }) => {
         setForm(toForm(job));
+        setOriginalLocation(job.location || '');
         setStatus(job.status);
       })
       .catch(error => {
@@ -184,7 +189,17 @@ function JobForm() {
       ...Object.fromEntries(Object.entries(form).map(([name, value]) => [name, value.trim()])),
       status,
     };
+    values.location = canonicalizeLocation(values.location);
+
     const found = validate(values);
+
+    if (
+      values.location &&
+      !isKnownLocation(values.location) &&
+      !(isEdit && values.location === originalLocation.trim())
+    ) {
+      found.location = 'Please select a city from the suggestions.';
+    }
     setErrors(found);
     setBanner('');
     if (Object.keys(found).length) {
@@ -259,10 +274,31 @@ function JobForm() {
             label="Company" required
             placeholder="Company name" {...fieldProps('company')}
           />
-          <FormField
-            label="Location"
-            placeholder="Montreal, QC" {...fieldProps('location')}
-          />
+          <div className="form-group">
+            <label htmlFor="location">Location</label>
+
+            <LocationAutocomplete
+              id="location"
+              value={form.location}
+              onChange={location => {
+                setForm(previous => ({
+                  ...previous,
+                  location
+                }));
+
+                setErrors(previous => ({
+                  ...previous,
+                  location: undefined
+                }));
+              }}
+            />
+
+            {errors.location && (
+              <div className="field-error" role="alert">
+                {errors.location}
+              </div>
+            )}
+          </div>
           <FormField
             label="Job type" list="job-type-options"
             placeholder="Full-time" {...fieldProps('type')}

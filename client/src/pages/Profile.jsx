@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '../apiClient';
+import LocationAutocomplete from '../components/LocationAutocomplete';
 
 const BIO_LIMIT = 500;
 
@@ -215,13 +216,17 @@ function Profile() {
           <div className="form-grid">
 
             <div className="form-group">
-              <label htmlFor="fullName">Full name</label>
-              <input
-                id="fullName"
-                name="fullName"
-                value={profile.fullName}
-                onChange={handleChange}
-                required
+              <label htmlFor="location">Location</label>
+
+              <LocationAutocomplete
+                id="location"
+                value={profile.location}
+                onChange={location =>
+                  setProfile(previous => ({
+                    ...previous,
+                    location
+                  }))
+                }
               />
             </div>
 
