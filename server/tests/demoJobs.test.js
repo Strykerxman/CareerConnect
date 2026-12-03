@@ -5,6 +5,18 @@ const postings = require('../scripts/demoJobPostings');
 
 afterEach(closeDb);
 
+test('development startup makes real job details available without a registered account', async () => {
+  const db = getDb();
+  expect(seedJobs(db)).toBe(postings.length);
+  expect(seedJobs(db)).toBe(0);
+  expect(db.prepare('SELECT count(*) AS n FROM users').get().n).toBe(1);
+  const { body } = await request(app).get('/api/jobs').expect(200);
+  const fixture = postings.find(job => job.status === 'open');
+  const job = body.jobs.find(row => row.title === fixture.title);
+  const details = await request(app).get(`/api/jobs/${job.id}`).expect(200);
+  expect(details.body.job.description).toBe(fixture.description);
+});
+
 test('seeding twice preserves manual postings and edits to the seeded jobs', async () => {
   const { res, body } = await registerUser({ role: 'recruiter' });
   const db = getDb();
@@ -23,6 +35,7 @@ test('seeding twice preserves manual postings and edits to the seeded jobs', asy
   expect(beforeRetry).toHaveLength(postings.length + 1);
   expect(beforeRetry[0].description).toBe('Written by the recruiter');
   expect(seedJobs(db, body.email)).toBe(0);
+  expect(seedJobs(db)).toBe(0); // Upgrading a manually seeded database doesn't add another catalog.
   expect(rows.all()).toEqual(beforeRetry);
 });
 

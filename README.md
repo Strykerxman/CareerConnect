@@ -55,27 +55,30 @@ Vite serves the client at `http://localhost:5173` by default. Run the client and
 
 ### Shared sample postings
 
-To load the team's fictional job catalog, register a recruiter in the app (or use an existing
-local recruiter). From the repository root, run the following with that recruiter's email:
+Start the API with `npm run dev`, then open **Jobs → Browse Jobs**. The development
+server loads 12 fictional postings into SQLite, including on a database that already
+has other jobs. No recruiter registration or separate seed command is needed to see them.
+Restarts do not duplicate existing samples or reset their deadlines. `npm start` does
+not seed the database; it still serves any postings already there.
+
+- **Browse Jobs:** 10 open postings cover five employment types. Try filtering by Toronto
+  and Contract to find **Backend API Developer**, a posting with no deadline.
+- **Reminders:** On the day the samples are first loaded, save **Frontend Developer** as a job seeker; its deadline
+  is tomorrow (UTC). **GIS Mapping Intern** is open but already past its deadline.
+- **Recruiter Dashboard:** Only the owner sees the two closed postings. The default
+  catalog belongs to a demo recruiter with no login; if you previously seeded a
+  recruiter, development startup reuses that catalog instead.
+
+To test recruiter actions on your **own** sample postings, register a recruiter and
+run this optional command from the repository root, substituting your recruiter's email:
 
 ```bash
 npm --prefix server run seed:jobs -- recruiter@example.com
 ```
 
-Each teammate runs this once against their own local database. Git shares the catalog, not
-the SQLite database: later edits, saves, and applications stay local. If everyone uses the
-same development API/database, seed it once for one recruiter instead.
-
-- **Browse Jobs:** 10 open postings cover five employment types. Try filtering by Toronto
-  and Contract to find **Backend API Developer**, a posting with no deadline.
-- **Reminders:** On the day you seed, save **Frontend Developer** as a job seeker; its deadline
-  is tomorrow (UTC). **GIS Mapping Intern** is open but already past its deadline.
-- **Recruiter Dashboard:** The owner sees all 12 postings, including two closed ones. Apply
-  to an open job with a resume from a separate job-seeker account to test applicant review.
-
-Rerunning for the same recruiter skips existing sample jobs, even after you edit or close
-them. It does not reset deadlines or change manually created postings. Seeding a different
-recruiter creates a separate set.
+This creates a separate set if that recruiter does not already own one. Repeating the
+command preserves edits and manually created jobs. Git shares the starting catalog;
+later changes, saves, and applications stay in each teammate's database.
 
 ## Local quality checks
 
