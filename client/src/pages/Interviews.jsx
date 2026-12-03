@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getUser } from '../auth';
@@ -51,17 +52,45 @@ export default function Interviews() {
 
   const upcoming = interviews.filter(item => item.status === 'scheduled' && new Date(item.scheduledAt).getTime() > Date.now());
   return (
-    <div className="page">
-      <div className="page-header"><h1>Upcoming interviews</h1><p>Interview times are shown in your local time zone.</p></div>
+    <div className="page interviews-page">
+      <PageHeader
+  title={"Upcoming interviews"}
+  description={"Interview times are shown in your local time zone."}
+/>
       {message && <p className="banner success" role="status">{message}</p>}
       {error && <div className="banner error" role="alert">{error} <button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
       {loading ? <p role="status">Loading interviews...</p> : !error && upcoming.length === 0 ? (
         <div className="card empty-state"><h2>No upcoming interviews</h2><p>{isRecruiter ? 'Schedule an interview from a job’s applicants page.' : 'Your scheduled interviews will appear here.'}</p></div>
       ) : (
         <div className="job-list">{upcoming.map(item => (
-          <article className="card" key={item.id}>
-            <h2>{item.jobTitle}</h2>
-            <p>{item.company}</p>
+
+          <article className="card modern-interview-card" key={item.id}>
+
+            <div className="interview-card-header">
+
+              <div className="interview-date-tile" aria-hidden="true">
+                <span>
+                  {new Date(item.scheduledAt).toLocaleDateString('en-US', {
+                    month: 'short'
+                  }).toUpperCase()}
+                </span>
+
+                <strong>
+                  {new Date(item.scheduledAt).getDate()}
+                </strong>
+              </div>
+
+              <div className="interview-card-identity">
+                <h2>{item.jobTitle}</h2>
+                <p>{item.company}</p>
+              </div>
+
+              <span className="interview-scheduled-badge">
+                Scheduled
+              </span>
+
+            </div>
+
             {isRecruiter && <p><strong>Candidate:</strong> {item.candidateName}</p>}
             <p><strong>When:</strong> <time dateTime={item.scheduledAt}>{new Date(item.scheduledAt).toLocaleString()}</time></p>
             <p><strong>Duration:</strong> {item.durationMinutes} minutes</p>

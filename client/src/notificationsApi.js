@@ -1,5 +1,4 @@
-import { request } from './recruiterJobsApi';
-
+import { request } from './apiClient';
 // Task 16.4 - Client for /api/notifications.
 
 const base = '/api/notifications';

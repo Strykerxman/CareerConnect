@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { request } from '../recruiterJobsApi';
-
+import { request } from '../apiClient';
 const GROUPS = [
   { status: 'missing', title: 'Missing from your resume', empty: 'No missing requirements identified.' },
   { status: 'partial', title: 'Needs stronger evidence', empty: 'No partial matches identified.' },

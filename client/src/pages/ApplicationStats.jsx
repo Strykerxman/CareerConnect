@@ -1,7 +1,8 @@
 
 import React, { useEffect, useState } from 'react';
 import ApplicationTimeline from '../components/ApplicationTimeline';
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+import { request } from '../apiClient';
+import { getToken } from '../auth';
 
 const STATUSES = [
     { key: "Applied", label: "Applied" },
@@ -16,6 +17,8 @@ export default function ApplicationStats() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+
+
     useEffect(() => {
         const controller = new AbortController();
 
@@ -24,36 +27,39 @@ export default function ApplicationStats() {
                 setLoading(true);
                 setError("");
 
-                const token = localStorage.getItem("token");
-
-                if (!token) {
-                    throw new Error("Please sign in to view your statistics.");
-                }
-
-                const response = await fetch(
-                    `${API_URL}/api/applications/stats`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                        signal: controller.signal,
-                    }
-                );
-
-                if (!response.ok) {
+                if (!getToken()) {
                     throw new Error(
-                        response.status === 401
-                            ? "Your session has expired. Please sign in again."
-                            : "Unable to load application statistics."
+                        "Please sign in to view your statistics."
                     );
                 }
 
-                const data = await response.json();
-                setStats(data);
-            } catch (err) {
-                if (err.name !== "AbortError") {
-                    setError(err.message);
+                const data = await request('/api/applications/stats', {
+                    signal: controller.signal,
+                    errorMessage: 'Unable to load application statistics.'
+                });
+
+                if (
+                    !data ||
+                    typeof data.total !== 'number' ||
+                    !data.byStatus ||
+                    typeof data.byStatus !== 'object'
+                ) {
+                    throw new Error('Invalid application statistics.');
                 }
+
+                if (!controller.signal.aborted) {
+                    setStats(data);
+                }
+
+            } catch (err) {
+                if (!controller.signal.aborted) {
+                    setError(
+                        err.status === 401
+                            ? "Your session has expired. Please sign in again."
+                            : err.message
+                    );
+                }
+
             } finally {
                 if (!controller.signal.aborted) {
                     setLoading(false);
@@ -65,6 +71,8 @@ export default function ApplicationStats() {
 
         return () => controller.abort();
     }, []);
+
+
 
     if (loading) {
         return (
@@ -102,7 +110,11 @@ export default function ApplicationStats() {
 
             <section className="stats-summary-grid" aria-label="Application summary">
                 {cards.map((card) => (
-                    <article className="stats-summary-card" key={card.label}>
+                    <article
+                        className="stats-summary-card"
+                        key={card.label}
+                        data-label={card.label}
+                    >
                         <p className="stats-summary-label">{card.label}</p>
                         <h2 className="stats-summary-value">{card.value}</h2>
                     </article>
@@ -132,7 +144,11 @@ export default function ApplicationStats() {
                             const percentage = (count / stats.total) * 100;
 
                             return (
-                                <div className="stats-chart-row" key={status}>
+                                <div
+                                    className="stats-chart-row"
+                                    key={status}
+                                    data-status={status}
+                                >
                                     <div className="stats-chart-info">
                                         <span className="stats-chart-label">{status}</span>
                                         <span className="stats-chart-count">
@@ -159,7 +175,7 @@ export default function ApplicationStats() {
                     </div>
                 )}
             </section>
-            
+
             {/* Task 12.5 - Weekly application activity */}
             <ApplicationTimeline />
 

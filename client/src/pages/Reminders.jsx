@@ -1,29 +1,19 @@
+import PageHeader from '../components/PageHeader';
 
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getDeadlineStatus } from '../utils/deadlines';
+import { request } from '../apiClient';
+import { getSeekerToken } from '../auth';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
-// Get the token only for logged-in job seekers
-function getSeekerToken() {
-  const token = localStorage.getItem('token');
-
-  if (!token) return null;
-
-  try {
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
-    return user?.role === 'job_seeker' ? token : null;
-  } catch {
-    return null;
-  }
-}
 
 function Reminders() {
   const [token] = useState(getSeekerToken);
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(Boolean(token));
   const [error, setError] = useState('');
+
 
   useEffect(() => {
     if (!token) return;
@@ -32,30 +22,24 @@ function Reminders() {
 
     async function loadReminders() {
       try {
-        const response = await fetch(`${API_URL}/api/reminders`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const data = await request('/api/reminders', {
           signal: controller.signal,
+          errorMessage: 'Unable to load reminders.'
         });
 
-        if (!response.ok) {
-          throw new Error('Unable to load reminders.');
-        }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data.reminders)) {
+        if (!Array.isArray(data?.reminders)) {
           throw new Error('Invalid reminders response.');
         }
 
         if (!controller.signal.aborted) {
           setReminders(data.reminders);
         }
+
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(err.message);
         }
+
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -69,11 +53,19 @@ function Reminders() {
   }, [token]);
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Deadline Reminders</h1>
-        <p>Keep track of applications closing soon.</p>
-      </div>
+    <div className="page reminders-page">
+      <PageHeader
+  title={"Deadline Reminders"}
+  description={"Keep track of applications closing soon."}
+/>
+      {token && !loading && !error && reminders.length > 0 && (
+        <div className="reminder-information-banner">
+          <strong>Upcoming deadlines</strong>
+          <p>
+            Saved jobs closing within the next three days.
+          </p>
+        </div>
+      )}
 
       {!token ? (
         <div className="card empty-state">
@@ -107,21 +99,33 @@ function Reminders() {
             // Format the deadline for display
             const formattedDeadline = deadlineStatus
               ? new Date(
-                  `${job.application_deadline}T00:00:00Z`
-                ).toLocaleDateString('en-US', {
-                  timeZone: 'UTC',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })
+                `${job.application_deadline}T00:00:00Z`
+              ).toLocaleDateString('en-US', {
+                timeZone: 'UTC',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })
               : null;
 
             return (
               <li key={job.jobId}>
-                <div className="card">
-                  <h2>{job.title}</h2>
 
-                  <p>{job.company}</p>
+                <div className="card modern-reminder-card">
+
+                  <div className="reminder-card-header">
+
+                    <div className="job-company-avatar" aria-hidden="true">
+                      {job.company?.trim().charAt(0).toUpperCase() || '?'}
+                    </div>
+
+                    <div className="reminder-card-identity">
+                      <h2>{job.title}</h2>
+                      <p>{job.company}</p>
+                    </div>
+
+                  </div>
+
 
                   {/* Display the application deadline */}
                   {formattedDeadline && (

@@ -15,11 +15,25 @@ const mockStats = {
   },
 };
 
+function createMockToken() {
+  const header = btoa(JSON.stringify({
+    alg: 'HS256',
+    typ: 'JWT'
+  }));
+
+  const payload = btoa(JSON.stringify({
+    sub: 1,
+    role: 'job_seeker',
+    exp: Math.floor(Date.now() / 1000) + 3600
+  }));
+
+  return `${header}.${payload}.mock-signature`;
+}
+
 describe("US-12 Application Statistics Dashboard", () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem("token", "test-token");
-
+    localStorage.setItem('token', createMockToken());
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -37,12 +51,12 @@ describe("US-12 Application Statistics Dashboard", () => {
   });
 
   it("shows the loading state", () => {
-  render(<ApplicationStats />);
+    render(<ApplicationStats />);
 
-  expect(
-    screen.getByText("Loading application statistics...")
-  ).toBeInTheDocument();
-});
+    expect(
+      screen.getByText("Loading application statistics...")
+    ).toBeInTheDocument();
+  });
 
   it("displays all six summary cards", async () => {
     render(<ApplicationStats />);
@@ -138,7 +152,7 @@ describe("US-12 Application Statistics Dashboard", () => {
         expect.stringContaining("/api/applications/stats"),
         expect.objectContaining({
           headers: {
-            Authorization: "Bearer test-token",
+            Authorization: `Bearer ${localStorage.getItem('token')}`
           },
         })
       );

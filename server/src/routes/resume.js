@@ -124,8 +124,8 @@ router.post(
 // US-05 — View Uploaded Resumes
 // --------------------------------------------------
 
-router.get('/', requireAuth, (req, res) => {
 
+router.get('/', requireAuth, (req, res) => {
   const resumes = getDb()
     .prepare(`
       SELECT
@@ -133,7 +133,8 @@ router.get('/', requireAuth, (req, res) => {
         original_name,
         file_type,
         file_size,
-        uploaded_at
+        uploaded_at,
+        is_primary
       FROM resumes
       WHERE user_id = ?
       ORDER BY uploaded_at DESC
@@ -142,6 +143,7 @@ router.get('/', requireAuth, (req, res) => {
 
   return res.json({ resumes });
 });
+
 
 
 // --------------------------------------------------
@@ -202,7 +204,7 @@ router.post('/:id/match', requireAuth, requireRole('job_seeker'), async (req, re
   const resumeId = Number(req.params.id);
   const jobId = req.body?.jobId;
   if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(resumeId) ||
-      !Number.isSafeInteger(jobId) || jobId < 1) {
+    !Number.isSafeInteger(jobId) || jobId < 1) {
     return res.status(400).json({ error: 'Choose a valid resume and job posting.' });
   }
   const db = getDb();
@@ -306,6 +308,64 @@ router.delete('/:id', requireAuth, (req, res) => {
     message: 'Resume deleted successfully.'
   });
 });
+
+
+// --------------------------------------------------
+// Set Primary Resume
+// --------------------------------------------------
+
+router.put(
+  '/:id/primary',
+  requireAuth,
+  requireRole('job_seeker'),
+  (req, res) => {
+    const db = getDb();
+    const userId = req.user.id;
+    const resumeId = Number(req.params.id);
+
+    // Validate the resume ID.
+    if (!Number.isSafeInteger(resumeId) || resumeId <= 0) {
+      return res.status(400).json({
+        error: 'Invalid resume ID.'
+      });
+    }
+
+    // Verify that the resume belongs to the current user.
+    const resume = db.prepare(`
+      SELECT id
+      FROM resumes
+      WHERE id = ? AND user_id = ?
+    `).get(resumeId, userId);
+
+    if (!resume) {
+      return res.status(404).json({
+        error: 'Resume not found.'
+      });
+    }
+
+    // Update both records within a single transaction.
+    const setPrimary = db.transaction(() => {
+      db.prepare(`
+        UPDATE resumes
+        SET is_primary = 0
+        WHERE user_id = ?
+      `).run(userId);
+
+      db.prepare(`
+        UPDATE resumes
+        SET is_primary = 1
+        WHERE id = ? AND user_id = ?
+      `).run(resumeId, userId);
+    });
+
+    setPrimary();
+
+    return res.json({
+      message: 'Primary resume updated successfully.',
+      resumeId
+    });
+  }
+);
 
 
 module.exports = router;

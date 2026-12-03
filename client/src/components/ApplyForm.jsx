@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ResumeJobMatch from './ResumeJobMatch';
+import { request } from '../apiClient';
+import { getToken, getUser } from '../auth';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 export default function ApplyForm({ jobId }) {
   const [resumes, setResumes] = useState([]);
@@ -13,10 +14,12 @@ export default function ApplyForm({ jobId }) {
   const [error, setError] = useState('');
   const [applied, setApplied] = useState(false);
 
-  const token = localStorage.getItem('token');
+  const token = getToken();
+  const user = getUser();
+  const isRecruiter = user?.role === 'recruiter';
 
   useEffect(() => {
-    if (!token) {
+    if (!token || isRecruiter) {
       setLoading(false);
       return;
     }
@@ -25,95 +28,106 @@ export default function ApplyForm({ jobId }) {
 
     async function loadResumes() {
       try {
-        const response = await fetch(`${API_URL}/api/resume`, {
-          headers: { Authorization: `Bearer ${token}` },
+        setLoading(true);
+
+        const data = await request('/api/resume', {
           signal: controller.signal,
+          errorMessage: 'Unable to load resumes.'
         });
 
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Unable to load resumes.');
-        }
-
         if (!controller.signal.aborted) {
-          const list = data.resumes || [];
+          const list = data?.resumes || [];
+
           setResumes(list);
 
-          const primary = list.find(resume => resume.is_primary);
-          setResumeId(String(primary?.id || list[0]?.id || ''));
+          // Automatically select the primary resume.
+          const primary = list.find(
+            resume => resume.is_primary
+          );
+
+          setResumeId(
+            String(primary?.id || list[0]?.id || '')
+          );
         }
+
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(err.message);
         }
+
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     loadResumes();
+
     return () => controller.abort();
-  }, [token]);
+  }, [token, isRecruiter]);
+
+
 
   async function handleApply(event) {
     event.preventDefault();
-    if (!resumeId || submitting || applied) return;
+
+    if (
+      !getToken() ||
+      isRecruiter ||
+      !resumeId ||
+      submitting ||
+      applied
+    ) {
+      return;
+    }
 
     setSubmitting(true);
     setError('');
     setMessage('');
 
     try {
-      const response = await fetch(`${API_URL}/api/applications`, {
+      await request('/api/applications', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
+        body: {
           jobId: Number(jobId),
-          resumeId: Number(resumeId),
-        }),
+          resumeId: Number(resumeId)
+        },
+        errorMessage: 'Application failed.'
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Application failed.');
-      }
 
       setApplied(true);
       setMessage('Application submitted successfully!');
+
     } catch (err) {
       setError(err.message);
+
     } finally {
       setSubmitting(false);
     }
   }
 
+
   if (!token) {
     return (
-      <section className="card">
+      <section className="card application-form">
         <h2>Apply for this job</h2>
+        <p className="application-form-intro">
+          Select a resume to submit your application.
+        </p>
         <p>Please sign in to submit your application.</p>
         <Link to="/login" className="button primary">Sign in</Link>
       </section>
     );
   }
 
-  let user = null;
-  try {
-    user = JSON.parse(localStorage.getItem('user') || 'null');
-  } catch {
-    // Invalid saved user information.
-  }
 
-  if (user?.role === 'recruiter') {
+  if (isRecruiter) {
     return null;
   }
 
   return (
-    <section className="card">
+    <section className="card application-form">
       <h2>Apply for this job</h2>
 
       {error && <div className="banner error" role="alert">{error}</div>}
@@ -132,35 +146,36 @@ export default function ApplyForm({ jobId }) {
         </p>
       ) : (
         <>
-        <form onSubmit={handleApply}>
-          <label htmlFor="application-resume">Choose your resume</label>
+          <form
+            className="job-application-fields"
+            onSubmit={handleApply}
+          >            <label htmlFor="application-resume">Choose your resume</label>
 
-          <select
-            id="application-resume"
-            value={resumeId}
-            onChange={event => setResumeId(event.target.value)}
-            required
-          >
-            {resumes.map(resume => (
-              <option key={resume.id} value={resume.id}>
-                {resume.original_name}
-                {resume.is_primary ? ' (Primary)' : ''}
-              </option>
-            ))}
-          </select>
+            <select
+              id="application-resume"
+              value={resumeId}
+              onChange={event => setResumeId(event.target.value)}
+              required
+            >
+              {resumes.map(resume => (
+                <option key={resume.id} value={resume.id}>
+                  {resume.original_name}
+                  {resume.is_primary ? ' (Primary)' : ''}
+                </option>
+              ))}
+            </select>
 
-          <div style={{ marginTop: '16px' }}>
-            <button
+            <div className="job-application-actions">              <button
               type="submit"
-              className="button primary"
+              className="button primary job-apply-button"
               disabled={submitting || !resumeId}
             >
               {submitting ? 'Submitting...' : 'Apply Now'}
             </button>
-          </div>
-        </form>
-        <ResumeJobMatch key={`${jobId}-${resumeId}`} jobId={jobId} resumeId={resumeId}
-          resumeName={resumes.find(resume => String(resume.id) === resumeId)?.original_name || 'your resume'} />
+            </div>
+          </form>
+          <ResumeJobMatch key={`${jobId}-${resumeId}`} jobId={jobId} resumeId={resumeId}
+            resumeName={resumes.find(resume => String(resume.id) === resumeId)?.original_name || 'your resume'} />
         </>
       )}
     </section>

@@ -35,10 +35,94 @@ function matchesSearch(job, term) {
 
 function SummaryCard({ label, value }) {
   return (
-    <div className="stats-summary-card">
-      <p className="stats-summary-label">{label}</p>
-      <p className="stats-summary-value">{value}</p>
+    <div className="application-overview-card">
+      <dt className="application-overview-heading">{label}</dt>
+      <dd className="dashboard-metric-value">{value}</dd>
     </div>
+  );
+}
+
+function PostingCard({ job, applicantsUrl, busy, onToggleStatus, onDelete }) {
+  const isOpen = job.status === 'open';
+  const count = job.applicationCount;
+  const metadata = [job.location, job.type].filter(Boolean).join(' · ');
+
+  return (
+    <article className="card modern-job-card posting-card">
+      <header className="job-card-header">
+        <span className="job-company-avatar" aria-hidden="true">
+          {job.company?.trim().charAt(0).toUpperCase() || '?'}
+        </span>
+        <div className="job-card-heading">
+          <h2>{job.title}</h2>
+          <p className="job-company-name">{job.company}</p>
+        </div>
+        <span
+          className={isOpen ? 'status-badge' : 'status-badge closed'}
+          title={isOpen ? 'Visible to job seekers' : 'Hidden from job seekers'}
+        >
+          {isOpen ? 'Open' : 'Closed'}
+        </span>
+      </header>
+
+      <div className="posting-details">
+        {job.category && <span className="job-category-tag">{job.category}</span>}
+        {metadata && <span>{metadata}</span>}
+        <span>{count} {count === 1 ? 'application' : 'applications'}</span>
+        {job.createdAt && <span>Posted <time dateTime={job.createdAt.slice(0, 10)}>{job.createdAt.slice(0, 10)}</time></span>}
+      </div>
+
+      <footer className="posting-actions job-card-footer">
+        <Link
+          to={applicantsUrl}
+          className="button primary"
+          aria-label={`View applicants for ${job.title}`}
+        >
+          View applicants
+        </Link>
+        <Link
+          to={`/recruiter/jobs/${job.id}/edit`}
+          className="button secondary"
+          aria-label={`Edit ${job.title}`}
+        >
+          Edit
+        </Link>
+        {isOpen && (
+          <Link
+            to={`/jobs/${job.id}`}
+            className="button secondary"
+            aria-label={`View listing for ${job.title}`}
+          >
+            View listing
+          </Link>
+        )}
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => onToggleStatus(job)}
+          disabled={busy}
+          aria-label={`${isOpen ? 'Close' : 'Reopen'} ${job.title}`}
+          title={isOpen ? 'Hide this posting from job seekers' : 'Make this posting visible to job seekers again'}
+        >
+          {isOpen ? 'Close' : 'Reopen'}
+        </button>
+        <button
+          type="button"
+          className="button danger"
+          onClick={() => onDelete(job)}
+          disabled={busy || count > 0}
+          aria-label={`Delete ${job.title}`}
+          aria-describedby={count > 0 ? `delete-hint-${job.id}` : undefined}
+        >
+          Delete
+        </button>
+        {count > 0 && (
+          <p className="field-help" id={`delete-hint-${job.id}`}>
+            Has applications. Close it instead of deleting.
+          </p>
+        )}
+      </footer>
+    </article>
   );
 }
 
@@ -204,23 +288,28 @@ function MyJobs() {
   }
 
   return (
-    <div className="page">
-      <div className="page-header page-header-row">
+    <div className="page recruiter-dashboard">
+      <header className="jobs-hero dashboard-header">
         <div>
           <h1>Recruiter dashboard</h1>
-          <p>Track your openings and the applications they receive, and publish, edit, or close postings.</p>
+          <p>Manage your job postings and review incoming applications.</p>
         </div>
-        <Link to="/recruiter/jobs/new" className="button primary">Post a job</Link>
-      </div>
+        <Link to="/recruiter/jobs/new" className="button secondary">Post a job</Link>
+      </header>
 
       {flash && <div className="banner success" role="status">{flash}</div>}
       {actionError && <div className="banner error" role="alert">{actionError}</div>}
 
-      {loading && <p className="loading">Loading your postings...</p>}
+      {loading && (
+        <div className="card jobs-loading-state" aria-live="polite">
+          <div className="jobs-spinner" aria-hidden="true" />
+          <p>Loading your postings...</p>
+        </div>
+      )}
 
       {!loading && error && (
-        <div className="card empty-state" role="alert">
-          <h3>{error}</h3>
+        <div className="card empty-state jobs-error-state" role="alert">
+          <h2>{error}</h2>
           <button type="button" className="button secondary" onClick={() => setAttempt(n => n + 1)}>
             Try again
           </button>
@@ -228,8 +317,8 @@ function MyJobs() {
       )}
 
       {!loading && !error && jobs.length === 0 && (
-        <div className="card empty-state">
-          <h3>You haven't posted any jobs yet</h3>
+        <div className="card empty-state jobs-empty-state">
+          <h2>You haven't posted any jobs yet</h2>
           <p>Publish your first opening to start receiving applications.</p>
           <Link to="/recruiter/jobs/new" className="button primary">Post a job</Link>
         </div>
@@ -237,103 +326,105 @@ function MyJobs() {
 
       {!loading && !error && jobs.length > 0 && (
         <>
-          <section className="dashboard-summary" aria-label="Postings summary">
+          <dl className="application-overview-grid dashboard-summary" aria-label="Postings summary">
             <SummaryCard label="Total postings" value={totals.all} />
             <SummaryCard label="Open postings" value={totals.open} />
             <SummaryCard label="Closed postings" value={totals.closed} />
             <SummaryCard label="Applications received" value={totals.applications} />
+          </dl>
+
+          <section className="card dashboard-controls" aria-label="Posting controls">
+            <div className="dashboard-toolbar">
+              <div className="dashboard-search">
+                <label htmlFor="posting-search">Search postings</label>
+                <input
+                  id="posting-search"
+                  type="search"
+                  value={query}
+                  onChange={event => updateFilters({ q: event.target.value })}
+                  placeholder="Title, company, location..."
+                />
+              </div>
+
+              <div className="dashboard-sort">
+                <label htmlFor="posting-sort">Sort by</label>
+                <select id="posting-sort" value={sort} onChange={event => updateFilters({ sort: event.target.value })}>
+                  {SORT_OPTIONS.map(option => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </div>
+              <button type="button" className="button secondary dashboard-filter-toggle" ref={filterToggle}
+                aria-expanded={filtersOpen} aria-controls="posting-application-filters"
+                onClick={() => setFiltersOpen(open => !open)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" fill="var(--surface)" /><circle cx="15" cy="17" r="3" fill="var(--surface)" />
+                </svg>
+                Filters{filterCount > 0 && <span className="dashboard-filter-count">{filterCount}</span>}
+                <span aria-hidden="true">{filtersOpen ? '⌃' : '⌄'}</span>
+              </button>
+            </div>
+
+            {filtersOpen && (
+              <form id="posting-application-filters" className="dashboard-filter-panel" onSubmit={applyApplicationFilters}>
+                <h2>Filter by applications</h2>
+                <p className="field-help">Show postings with at least one application matching all selected filters. Dates use UTC.</p>
+                <div className="dashboard-filter-fields">
+                  <div className="form-group">
+                    <label htmlFor="posting-application-status">Application status</label>
+                    <select id="posting-application-status" value={draft.applicationStatus}
+                      onChange={event => setDraft({ ...draft, applicationStatus: event.target.value })}>
+                      <option value="">All statuses</option>
+                      {APPLICATION_STATUSES.map(value => <option key={value} value={value}>{value}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="posting-applied-from">Applied from</label>
+                    <input id="posting-applied-from" type="date" value={draft.from}
+                      onChange={event => setDraft({ ...draft, from: event.target.value })} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="posting-applied-to">Applied to</label>
+                    <input id="posting-applied-to" type="date" value={draft.to}
+                      onChange={event => setDraft({ ...draft, to: event.target.value })} />
+                  </div>
+                </div>
+                {validation && <p className="banner error" role="alert">{validation}</p>}
+                <div className="dashboard-filter-actions">
+                  <button type="button" className="button secondary" onClick={clearApplicationFilters}>Clear application filters</button>
+                  <button type="submit" className="button primary">Apply filters</button>
+                </div>
+              </form>
+            )}
+            {filterCount > 0 && (
+              <div className="dashboard-active-filters">
+                <span>Applications: {[applicationStatus, from && `from ${from}`, to && `to ${to}`].filter(Boolean).join(' · ')}</span>
+                <button type="button" onClick={clearApplicationFilters}>Clear application filters</button>
+              </div>
+            )}
+
+            <div className="dashboard-tabs" role="group" aria-label="Filter by status">
+              {STATUS_FILTERS.map(filter => (
+                <button
+                  key={filter.value}
+                  type="button"
+                  className={status === filter.value ? 'dashboard-tab active' : 'dashboard-tab'}
+                  aria-pressed={status === filter.value}
+                  onClick={() => updateFilters({ status: filter.value })}
+                >
+                  {filter.label} ({totals[filter.value]})
+                </button>
+              ))}
+            </div>
+
+            <p className="dashboard-result-count" role="status">
+              Showing {visibleJobs.length} of {jobs.length} {jobs.length === 1 ? 'posting' : 'postings'}
+            </p>
           </section>
 
-          <div className="dashboard-toolbar">
-            <div className="dashboard-search">
-              <label htmlFor="posting-search">Search postings</label>
-              <input
-                id="posting-search"
-                type="search"
-                value={query}
-                onChange={event => updateFilters({ q: event.target.value })}
-                placeholder="Title, company, location..."
-              />
-            </div>
-
-            <div className="dashboard-sort">
-              <label htmlFor="posting-sort">Sort by</label>
-              <select id="posting-sort" value={sort} onChange={event => updateFilters({ sort: event.target.value })}>
-                {SORT_OPTIONS.map(option => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </div>
-            <button type="button" className="button secondary dashboard-filter-toggle" ref={filterToggle}
-              aria-expanded={filtersOpen} aria-controls="posting-application-filters"
-              onClick={() => setFiltersOpen(open => !open)}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" fill="var(--surface)" /><circle cx="15" cy="17" r="3" fill="var(--surface)" />
-              </svg>
-              Filters{filterCount > 0 && <span className="dashboard-filter-count">{filterCount}</span>}
-              <span aria-hidden="true">{filtersOpen ? '⌃' : '⌄'}</span>
-            </button>
-          </div>
-
-          {filtersOpen && (
-            <form id="posting-application-filters" className="card dashboard-filter-panel" onSubmit={applyApplicationFilters}>
-              <h2>Filter by applications</h2>
-              <p className="field-help">Show postings with at least one application matching all selected filters. Dates use UTC.</p>
-              <div className="dashboard-filter-fields">
-                <div className="form-group">
-                  <label htmlFor="posting-application-status">Application status</label>
-                  <select id="posting-application-status" value={draft.applicationStatus}
-                    onChange={event => setDraft({ ...draft, applicationStatus: event.target.value })}>
-                    <option value="">All statuses</option>
-                    {APPLICATION_STATUSES.map(value => <option key={value} value={value}>{value}</option>)}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="posting-applied-from">Applied from</label>
-                  <input id="posting-applied-from" type="date" value={draft.from}
-                    onChange={event => setDraft({ ...draft, from: event.target.value })} />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="posting-applied-to">Applied to</label>
-                  <input id="posting-applied-to" type="date" value={draft.to}
-                    onChange={event => setDraft({ ...draft, to: event.target.value })} />
-                </div>
-              </div>
-              {validation && <p className="banner error" role="alert">{validation}</p>}
-              <div className="dashboard-filter-actions">
-                <button type="button" className="button secondary" onClick={clearApplicationFilters}>Clear application filters</button>
-                <button type="submit" className="button primary">Apply filters</button>
-              </div>
-            </form>
-          )}
-          {filterCount > 0 && (
-            <div className="dashboard-active-filters">
-              <span>Applications: {[applicationStatus, from && `from ${from}`, to && `to ${to}`].filter(Boolean).join(' · ')}</span>
-              <button type="button" onClick={clearApplicationFilters}>Clear application filters</button>
-            </div>
-          )}
-
-          <div className="dashboard-tabs" role="group" aria-label="Filter by status">
-            {STATUS_FILTERS.map(filter => (
-              <button
-                key={filter.value}
-                type="button"
-                className={status === filter.value ? 'dashboard-tab active' : 'dashboard-tab'}
-                aria-pressed={status === filter.value}
-                onClick={() => updateFilters({ status: filter.value })}
-              >
-                {filter.label} ({totals[filter.value]})
-              </button>
-            ))}
-          </div>
-
-          <p className="field-help" role="status" aria-live="polite">
-            Showing {visibleJobs.length} of {jobs.length} {jobs.length === 1 ? 'posting' : 'postings'}
-          </p>
-
           {visibleJobs.length === 0 && (
-            <div className="card empty-state">
-              <h3>No postings match your filters</h3>
+            <div className="card empty-state jobs-empty-state">
+              <h2>No postings match your filters</h2>
               <button
                 type="button"
                 className="button secondary"
@@ -345,84 +436,18 @@ function MyJobs() {
           )}
 
           {visibleJobs.length > 0 && (
-            <ul className="job-list">
-              {visibleJobs.map(job => {
-                const isOpen = job.status === 'open';
-                const busy = busyId === job.id;
-                const metadata = [job.location, job.type, job.category].filter(Boolean).join(' · ');
-                const count = job.applicationCount;
-                return (
-                  <li key={job.id}>
-                    <article className="card posting-card">
-                      <div className="posting-info">
-                        <div className="posting-title">
-                          <h2>{job.title}</h2>
-                          <span
-                            className={isOpen ? 'status-badge' : 'status-badge closed'}
-                            title={isOpen ? 'Visible to job seekers' : 'Hidden from job seekers'}
-                          >
-                            {isOpen ? 'Open' : 'Closed'}
-                          </span>
-                        </div>
-                        <p>{job.company}</p>
-                        {metadata && <p className="job-meta">{metadata}</p>}
-                        <p className="job-meta">
-                          {count} {count === 1 ? 'application' : 'applications'}
-                          {job.createdAt && ` · Posted ${job.createdAt.slice(0, 10)}`}
-                        </p>
-                      </div>
-
-                      <div className="posting-actions">
-                        <Link
-                          to={applicantsLink(job.id)}
-                          className="button secondary"
-                          aria-label={`View applicants for ${job.title}`}
-                        >
-                          View applicants
-                        </Link>
-                        <Link
-                          to={`/recruiter/jobs/${job.id}/edit`}
-                          className="button secondary"
-                          aria-label={`Edit ${job.title}`}
-                        >
-                          Edit
-                        </Link>
-                        {isOpen && (
-                          <Link
-                            to={`/jobs/${job.id}`}
-                            className="button secondary"
-                            aria-label={`View listing for ${job.title}`}
-                          >
-                            View listing
-                          </Link>
-                        )}
-                        <button
-                          type="button"
-                          className="button secondary"
-                          onClick={() => toggleStatus(job)}
-                          disabled={busy}
-                          aria-label={`${isOpen ? 'Close' : 'Reopen'} ${job.title}`}
-                          title={isOpen ? 'Hide this posting from job seekers' : 'Make this posting visible to job seekers again'}
-                        >
-                          {isOpen ? 'Close' : 'Reopen'}
-                        </button>
-                        <button
-                          type="button"
-                          className="button danger"
-                          onClick={() => remove(job)}
-                          disabled={busy || count > 0}
-                          aria-label={`Delete ${job.title}`}
-                        >
-                          Delete
-                        </button>
-                        {count > 0 && (
-                          <span className="field-help">Has applications. Close it instead of deleting.</span>
-                        )}
-                      </div>
-                    </article>
-                  </li>
-                );
-              })}
+            <ul className="job-list dashboard-postings" aria-label="Job postings">
+              {visibleJobs.map(job => (
+                <li key={job.id}>
+                  <PostingCard
+                    job={job}
+                    applicantsUrl={applicantsLink(job.id)}
+                    busy={busyId === job.id}
+                    onToggleStatus={toggleStatus}
+                    onDelete={remove}
+                  />
+                </li>
+              ))}
             </ul>
           )}
         </>

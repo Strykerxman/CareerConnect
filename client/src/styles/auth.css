@@ -1,0 +1,170 @@
+/* RF-01.7 — Login and registration */
+
+.auth-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 48px);
+  background: var(--bg);
+}
+
+.auth-card {
+  width: min(100%, 510px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-20);
+  box-shadow: 0 12px 36px rgba(25, 40, 70, 0.08);
+}
+
+.auth-header {
+  padding: 24px clamp(20px, 5vw, 36px) 28px;
+  border-radius: 19px 19px 0 0;
+  color: white;
+  background:
+    repeating-radial-gradient(circle at 110% -28%,
+      transparent 0 28px, rgba(255, 255, 255, 0.09) 29px 30px, transparent 31px 49px),
+    linear-gradient(115deg, var(--primary-deep), var(--primary));
+}
+
+.auth-brand {
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--blue-soft);
+}
+
+.auth-header h1 {
+  margin: 16px 0 0;
+  font-size: clamp(1.75rem, 4vw, 2.15rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.auth-body {
+  padding: 24px clamp(20px, 5vw, 36px);
+}
+
+.auth-form {
+  display: grid;
+  gap: 18px;
+}
+
+.auth-form .banner {
+  margin: 0;
+}
+
+.auth-form .form-group input,
+.auth-submit {
+  min-height: 46px;
+}
+
+.auth-form .form-group input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.auth-password {
+  position: relative;
+}
+
+.auth-form .auth-password input {
+  padding-right: 4.5rem;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-7);
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+
+.auth-password-toggle:focus-visible,
+.auth-footer a:focus-visible,
+.role-option:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.auth-hint,
+.role-option-content>span {
+  color: #526078;
+  line-height: 1.45;
+  font-size: 0.82rem;
+}
+
+.auth-role-section {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.auth-role-section legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.role-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-10);
+  cursor: pointer;
+}
+
+.role-option input {
+  flex-shrink: 0;
+  margin: 3px 0 0;
+  accent-color: var(--primary);
+}
+
+.role-option strong,
+.role-option-content>span {
+  display: block;
+}
+
+.role-option-content>span {
+  margin-top: 4px;
+}
+
+.role-option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.auth-footer {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: #526078;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.auth-footer a {
+  color: var(--primary);
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 460px) {
+  .role-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

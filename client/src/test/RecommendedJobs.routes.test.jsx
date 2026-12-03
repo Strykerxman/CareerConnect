@@ -46,6 +46,31 @@ afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
 });
+function openNavigationGroup(label) {
+  const navigation = screen.getByRole('navigation', {
+    name: 'Main navigation'
+  });
+
+  const trigger = within(navigation).getByText(label, {
+    selector: 'summary',
+    exact: true
+  });
+
+  if (!trigger.closest('details').open) {
+    fireEvent.click(trigger);
+  }
+
+  return within(navigation);
+}
+
+async function openRecommendedJobsLink() {
+  const navigation = openNavigationGroup('Jobs');
+
+  return navigation.findByRole('link', {
+    name: 'Recommended Jobs',
+    exact: true
+  });
+}
 
 describe('Recommended Jobs route access', () => {
   it('sends a signed-out visitor to sign in without calling the API', async () => {
@@ -88,7 +113,9 @@ describe('Recommended Jobs navigation link', () => {
     signIn('job_seeker');
     mockApi();
     renderApp('/recommended-jobs');
-    const link = await screen.findByRole('link', { name: 'Recommended' });
+
+    const link = await openRecommendedJobsLink();
+
     expect(link).toHaveAttribute('href', '/recommended-jobs');
     expect(link).toHaveAttribute('aria-current', 'page');
   });
@@ -97,7 +124,9 @@ describe('Recommended Jobs navigation link', () => {
     signIn('job_seeker');
     mockApi();
     renderApp('/saved-jobs');
-    const link = await screen.findByRole('link', { name: 'Recommended' });
+
+    const link = await openRecommendedJobsLink();
+
     expect(link).not.toHaveAttribute('aria-current');
   });
 
@@ -105,8 +134,16 @@ describe('Recommended Jobs navigation link', () => {
     signIn('recruiter');
     mockApi();
     renderApp('/saved-jobs');
+
     await screen.findByRole('link', { name: 'Dashboard' });
-    expect(screen.queryByRole('link', { name: 'Recommended' })).not.toBeInTheDocument();
+
+    const navigation = screen.getByRole('navigation', {
+      name: 'Main navigation'
+    });
+
+    expect(
+      navigation.querySelector('a[href="/recommended-jobs"]')
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -116,9 +153,7 @@ describe('Recommended Jobs journey', () => {
     const spy = mockApi();
     renderApp('/saved-jobs');
 
-    fireEvent.click(await screen.findByRole('link', { name: 'Recommended' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Recommended Jobs' })).toBeInTheDocument();
-
+    fireEvent.click(await openRecommendedJobsLink());
     const button = await screen.findByRole('button', { name: 'Find recommended jobs' });
     expect(button).toBeDisabled();                       // nothing is sent before the job seeker agrees
     fireEvent.click(screen.getByRole('checkbox', { name: /I agree to send my resume text/ }));
@@ -143,7 +178,11 @@ describe('Recommended Jobs journey', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Find recommended jobs' }));
     await screen.findByText('Frontend Developer');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    const navigation = openNavigationGroup('Profile');
+
+    fireEvent.click(
+      navigation.getByRole('button', { name: 'Log Out' })
+    );
     expect(await screen.findByRole('heading', { name: 'Sign in page' })).toBeInTheDocument();
     expect(screen.queryByText('Frontend Developer')).not.toBeInTheDocument();
     expect(localStorage.getItem('token')).toBeNull();

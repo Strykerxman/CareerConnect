@@ -52,3 +52,34 @@ export function getUser() {
     return null;
   }
 }
+
+// Save an authenticated user session.
+export function saveSession(token, user) {
+  if (typeof token !== 'string' || !token || !user) {
+    throw new Error('Invalid authentication response.');
+  }
+
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  } catch {
+    clearSession();
+    throw new Error('Unable to save your session.');
+  }
+}
+
+// Check whether the user is authenticated.
+export function isAuthenticated() {
+  return Boolean(getToken());
+}
+
+// Retrieve a token only for authenticated job seekers.
+export function getSeekerToken() {
+  const token = getToken();
+
+  if (!token) return null;
+
+  return getUser()?.role === 'job_seeker'
+    ? token
+    : null;
+}

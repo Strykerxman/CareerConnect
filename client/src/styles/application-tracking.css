@@ -1,0 +1,877 @@
+/* ==========================================
+   RF-01.5 - APPLICATION TRACKING
+   ========================================== */
+
+.recruiter-dashboard.page,
+.applications-page.page,
+.interviews-page.page,
+.reminders-page.page {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 36px 28px 80px;
+}
+
+.tracking-page-header {
+  margin-bottom: 28px;
+}
+
+.tracking-page-header h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  color: var(--text);
+}
+
+.tracking-page-header p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Overview cards */
+
+.application-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.application-overview-card {
+  min-width: 0;
+  padding: 22px;
+  background: var(--card-background);
+  border: var(--card-border);
+  border-radius: var(--radius-15);
+}
+
+.application-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.application-overview-card>strong {
+  color: var(--text);
+  font-size: 2rem;
+  font-weight: 750;
+}
+
+.overview-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-9);
+  font-size: 1.2rem;
+}
+
+.overview-icon.blue {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.overview-icon.amber {
+  color: var(--warning-metric);
+  background: var(--warning-soft);
+}
+
+.overview-icon.purple {
+  color: var(--purple);
+  background: var(--purple-soft);
+}
+
+.overview-icon.green {
+  color: var(--green-text);
+  background: var(--green-soft);
+}
+
+/* Search and filters */
+
+.application-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.application-list-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.application-list-heading>span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.application-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.application-filters label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.application-filters input,
+.application-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-10);
+}
+
+.application-filters input:focus-visible,
+.application-filters select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Application cards */
+
+.applications-page .modern-application-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.applications-page .modern-application-card {
+  min-width: 0;
+  padding: var(--card-padding-compact);
+  margin: 0;
+  border-radius: var(--radius-15);
+}
+
+.application-card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.application-card-identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.application-card-identity h2 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.application-card-identity p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.application-card-meta {
+  margin-top: 18px;
+}
+
+.application-card-meta p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Status badges */
+
+
+/* Application status badges */
+
+.application-status-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: var(--badge-padding);
+  border-radius: var(--badge-radius);
+
+  font-size: var(--badge-font-size);
+  font-weight: var(--badge-font-weight);
+
+  background: var(--badge-neutral-bg);
+  color: var(--text-secondary);
+}
+
+.application-status-badge[data-status="Applied"] {
+  background: var(--status-applied-bg);
+  color: var(--status-applied-text);
+}
+
+.application-status-badge[data-status="Under Review"] {
+  background: var(--status-review-bg);
+  color: var(--status-review-text);
+}
+
+.application-status-badge[data-status="Interview"] {
+  background: var(--status-interview-bg);
+  color: var(--status-interview-text);
+}
+
+.application-status-badge[data-status="Offered"] {
+  background: var(--status-offered-bg);
+  color: var(--status-offered-text);
+}
+
+.application-status-badge[data-status="Rejected"] {
+  background: var(--status-rejected-bg);
+  color: var(--status-rejected-text);
+}
+
+
+.modern-application-card .application-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.modern-application-card .application-actions .button {
+  min-height: 42px;
+  border-radius: var(--radius-9);
+}
+
+.tracking-empty-state {
+  padding: 45px 24px;
+  text-align: center;
+}
+
+/* Responsive layout */
+
+@media (max-width: 950px) {
+  .application-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+
+  .recruiter-dashboard.page,
+  .applications-page.page,
+  .interviews-page.page,
+  .reminders-page.page {
+    padding: 24px 16px 60px;
+  }
+
+  .application-overview-grid {
+    gap: 10px;
+  }
+
+  .application-overview-card {
+    padding: 16px;
+  }
+
+  .application-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .applications-page .modern-application-card {
+    padding: var(--card-padding-mobile);
+  }
+
+  .application-card-identity {
+    flex-basis: 140px;
+  }
+
+  .modern-application-card .application-actions .button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .application-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Application status history */
+
+.applications-page .application-history {
+  margin-top: 20px;
+  padding: 24px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+}
+
+.applications-page .application-history h3 {
+  margin: 0 0 22px;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.applications-page .history-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.applications-page .history-item {
+  position: relative;
+  margin-left: 8px;
+  padding: 0 0 26px 28px;
+  border-left: 2px solid #dbe3ef;
+  color: var(--primary);
+}
+
+.applications-page .history-item:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.applications-page .history-dot {
+  position: absolute;
+  left: -7px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface-subtle);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.history-item[data-status="Under Review"] {
+  color: var(--status-review-accent);
+}
+
+.history-item[data-status="Interview"] {
+  color: var(--status-interview-accent);
+}
+
+.history-item[data-status="Offered"] {
+  color: var(--status-offered-accent);
+}
+
+.history-item[data-status="Rejected"] {
+  color: var(--status-rejected-accent);
+}
+
+.applications-page .history-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.applications-page .history-content strong {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.applications-page .history-content time {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.applications-page .history-current {
+  padding: 4px 8px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: var(--radius-6);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 600px) {
+  .applications-page .application-history {
+    padding: 16px;
+  }
+}
+
+/* ==========================================
+   RF-01.5 - APPLICATION STATISTICS
+   ========================================== */
+
+.application-stats-page {
+  width: 100%;
+  max-width: var(--page-width-dashboard);
+  margin: 0 auto;
+  padding: var(--page-padding-dashboard);
+}
+
+.application-stats-page .stats-header {
+  margin-bottom: 30px;
+}
+
+.application-stats-page .stats-header h1 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 2rem;
+  letter-spacing: -0.7px;
+}
+
+.application-stats-page .stats-header p {
+  color: var(--muted);
+}
+
+/* Summary cards */
+
+.application-stats-page .stats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.application-stats-page .stats-summary-card {
+  min-width: 0;
+  padding: var(--card-padding-compact);
+  border: var(--card-border);
+  border-radius: var(--radius-15);
+  background: var(--card-background);
+  text-align: left;
+  box-shadow: var(--shadow-card-soft);
+}
+
+.application-stats-page .stats-summary-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 14px;
+}
+
+.application-stats-page .stats-summary-value {
+  font-size: 2rem;
+  color: var(--primary);
+  margin: 0;
+}
+
+.stats-summary-card[data-label="Under Review"] .stats-summary-value {
+  color: var(--status-review-metric);
+}
+
+.stats-summary-card[data-label="Interviews"] .stats-summary-value {
+  color: var(--status-interview-text);
+}
+
+.stats-summary-card[data-label="Offers"] .stats-summary-value {
+  color: var(--status-offered-text);
+}
+
+.stats-summary-card[data-label="Rejected"] .stats-summary-value {
+  color: var(--status-rejected-text);
+}
+
+/* Status distribution */
+
+.application-stats-page .stats-chart-card {
+  padding: var(--card-padding);
+  margin-bottom: 24px;
+  background: var(--card-background);
+  border: var(--card-border);
+  border-radius: var(--card-radius-modern);
+}
+
+.application-stats-page .stats-chart-header h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+
+.application-stats-page .stats-chart-header p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.application-stats-page .stats-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 26px;
+}
+
+.application-stats-page .stats-chart-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.application-stats-page .stats-chart-track {
+  height: 12px;
+  background: #edf2f7;
+  border-radius: var(--radius-20);
+  overflow: hidden;
+}
+
+.application-stats-page .stats-chart-bar {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-20);
+}
+
+.stats-chart-row[data-status="Under Review"] .stats-chart-bar {
+  background: var(--status-review-accent);
+}
+
+.stats-chart-row[data-status="Interview"] .stats-chart-bar {
+  background: var(--status-interview-accent);
+}
+
+.stats-chart-row[data-status="Offered"] .stats-chart-bar {
+  background: var(--status-offered-accent);
+}
+
+.stats-chart-row[data-status="Rejected"] .stats-chart-bar {
+  background: var(--status-rejected-accent);
+}
+
+/* Weekly application activity */
+
+.application-stats-page .timeline-card {
+  padding: 28px;
+  border-radius: var(--radius-16);
+}
+
+.application-stats-page .timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.application-stats-page .timeline-header h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+
+.application-stats-page .timeline-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.application-stats-page .timeline-total {
+  padding: 7px 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: var(--radius-20);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.application-stats-page .timeline-chart {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(44px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  height: auto;
+  padding: 12px 4px;
+}
+
+.application-stats-page .timeline-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.application-stats-page .timeline-count {
+  font-weight: 650;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.application-stats-page .timeline-bar-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 54px;
+  height: 180px;
+  background: #f1f5f9;
+  border-radius: var(--radius-8);
+  overflow: hidden;
+}
+
+.application-stats-page .timeline-bar {
+  width: 100%;
+  min-height: 0;
+  background: linear-gradient(to top,
+      var(--primary),
+      #60a5fa);
+  border-radius: 8px 8px 0 0;
+}
+
+.application-stats-page .timeline-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .application-stats-page {
+    padding: var(--page-padding-mobile);
+  }
+
+  .application-stats-page .stats-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .application-stats-page .stats-summary-card {
+    padding: var(--card-padding-mobile);
+  }
+
+  .application-stats-page .stats-chart-card,
+  .application-stats-page .timeline-card {
+    padding: 18px;
+  }
+
+  .application-stats-page .timeline-chart {
+    gap: 8px;
+  }
+}
+
+/* ==========================================
+   RF-01.5 - INTERVIEWS
+   ========================================== */
+
+.interviews-page .job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.interviews-page .modern-interview-card {
+  padding: var(--card-padding-compact);
+  margin: 0;
+  border-radius: var(--card-radius-modern);
+  overflow-wrap: anywhere;
+}
+
+.interview-card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.interview-date-tile {
+  width: 68px;
+  height: 72px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: var(--radius-12);
+}
+
+.interview-date-tile span {
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.interview-date-tile strong {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.interview-card-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.interview-card-identity h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.interview-card-identity p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.interview-scheduled-badge {
+  padding: 7px 12px;
+  background: var(--green-soft);
+  color: var(--green-text);
+  border-radius: var(--radius-20);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.modern-interview-card>p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.interviews-page .interview-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.interviews-page .interview-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 22px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+}
+
+.interviews-page .interview-form input,
+.interviews-page .interview-form textarea {
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-9);
+  padding: 12px;
+}
+
+@media (max-width: 600px) {
+  .interviews-page .modern-interview-card {
+    padding: var(--card-padding-mobile);
+  }
+
+  .interview-card-identity {
+    flex-basis: 140px;
+  }
+
+  .interviews-page .interview-form {
+    padding: 16px;
+  }
+
+  .interviews-page .interview-actions .button {
+    flex: 1 1 auto;
+  }
+}
+
+/* ==========================================
+   RF-01.5 - DEADLINE REMINDERS
+   ========================================== */
+
+.reminder-information-banner {
+  padding: 18px 22px;
+  margin-bottom: 24px;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-12);
+  background: #fffbeb;
+  color: var(--warning-text);
+}
+
+.reminder-information-banner p {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+
+.reminders-page .job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  list-style: none;
+  padding: 0;
+}
+
+.reminders-page .modern-reminder-card {
+  padding: var(--card-padding-compact);
+  margin: 0;
+  border-radius: var(--radius-15);
+}
+
+.reminder-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.reminder-card-identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reminder-card-identity h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.reminder-card-identity p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.modern-reminder-card>p {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.modern-reminder-card .reminder-deadline-status {
+  margin: 12px 0 20px;
+}
+
+.modern-reminder-card>.button {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  margin-left: auto;
+  min-height: 42px;
+  border-radius: var(--radius-9);
+}
+
+@media (max-width: 600px) {
+  .reminders-page .modern-reminder-card {
+    padding: var(--card-padding-mobile);
+  }
+}
+/* RF-01.11 - Narrow-screen accessibility */
+@media (max-width: 360px) {
+  .application-stats-page .stats-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .stats-summary-card,
+  .stats-chart-bar,
+  .timeline-bar {
+    transition: none;
+  }
+
+  .stats-summary-card:hover {
+    transform: none;
+  }
+}
