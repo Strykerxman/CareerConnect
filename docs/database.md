@@ -83,7 +83,7 @@ Design notes:
 - The `jobs` table supports US-06 / Task 6.1. `recruiter_id` references the posting owner's user ID; future posting-management routes must enforce the recruiter role.
 - Jobs default to `open`; closing a posting keeps its record while removing it from the public listing.
 - `type` and `category` are text fields for the later search/filter tasks. `requirements` is plain text.
-- Existing databases gain the table on startup without deleting users, profiles, or resumes. No sample jobs are inserted automatically.
+- Development startup (`npm run dev`) initializes the [shared sample postings](../README.md#shared-sample-postings) without replacing existing jobs. Normal startup (`npm start`) does not insert demo data.
 
 - The `saved_jobs` table supports US-09 / Task 9.1. Its primary key is (`user_id`, `job_id`), so a job can only be saved once per user.
 - Saved rows are deleted automatically (`ON DELETE CASCADE`) when the user or the job is deleted. Existing databases gain the table on startup.
@@ -133,11 +133,9 @@ Search currently filters the open-posting list in application code using
 JavaScript lowercase matching, including accented case pairs. Pagination and
 database search indexing can be added if the list grows.
 
-Job creation/editing, a dedicated details endpoint, and location/category filters
-are separate tasks. To validate the backend, run `npm test` in `server/`;
+To validate the backend, run `npm test` in `server/`;
 `server/tests/jobs.test.js` inserts fixtures into an isolated in-memory database
-and exercises the HTTP endpoint. A fresh development database returns an empty
-list until postings are added by a future posting-management feature or manually.
+and exercises the HTTP endpoint. These isolated test fixtures are not served to users.
 
 ## Saved jobs API
 
