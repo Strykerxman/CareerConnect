@@ -524,3 +524,109 @@
   margin: 0 0 4px;
 }
 
+
+/* Recruiter AI applicant summary. */
+.applicant-ai h3 {
+  margin-top: 6px;
+}
+
+.applicant-ai-summary {
+  background: var(--primary-light);
+  border-radius: var(--radius-10);
+  padding: 16px 18px;
+  margin: 0 0 12px;
+}
+
+.applicant-ai-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.applicant-ai-columns .resume-match-group {
+  margin: 0;
+}
+
+.applicant-ai h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.applicant-ai .resume-match-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.applicant-ai .resume-match-group li {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.applicant-ai .resume-match-group li p {
+  margin: 0 0 6px;
+}
+
+.applicant-ai .resume-match-group ul.applicant-ai-list,
+.applicant-ai ol.applicant-ai-list {
+  list-style: revert;
+  padding-left: 20px;
+}
+
+.applicant-ai .applicant-ai-list li {
+  border-top: 0;
+  padding: 4px 0;
+}
+
+.applicant-ai-rating {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: var(--radius-14);
+  border: 1px solid var(--border-input);
+  background: var(--surface-subtle);
+}
+
+.applicant-ai-score {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 26px;
+  box-sizing: border-box;
+  border: 5px solid currentColor;
+}
+
+.applicant-ai-score strong {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.applicant-ai-score span {
+  font-size: .9rem;
+  margin-left: 2px;
+}
+
+.applicant-ai-rating h4 {
+  margin: 4px 0 6px;
+}
+
+.applicant-ai-rating p {
+  margin: 0 0 6px;
+}
+
+.applicant-ai-rating.rating-high .applicant-ai-score { color: var(--green-text); background: var(--green-soft); }
+.applicant-ai-rating.rating-mid .applicant-ai-score { color: var(--warning-text); background: var(--warning-soft); }
+.applicant-ai-rating.rating-low .applicant-ai-score { color: var(--rose-text); background: var(--rose-soft); }
+
+@media (max-width: 640px) {
+  .applicant-ai-columns,
+  .applicant-ai-rating {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -4,7 +4,13 @@ const { requireAuth } = require('../middleware/auth');
 const { requireRole } = require('../middleware/requireRole');
 const { validateJobInput } = require('../validation');
 const { notifyStatusChange } = require('../notifications');
-const { sendResume } = require('../resumeFiles');
+const { sendResume, uploadDirectory } = require('../resumeFiles');
+const fs = require('fs');
+const path = require('path');
+const { extractResumeText, ResumeTextError } = require('../resumeText');
+const applicantSummary = require('../applicantSummary');
+const { FeedbackError } = require('../resumeFeedback');
+const { applicantSummaryGuard, RateLimitError } = require('../aiRequestGuard');
 
 const router = express.Router();
 
@@ -218,6 +224,45 @@ for (const action of ['view', 'download']) {
     return sendResume(res, resume, { download: action === 'download' });
   });
 }
+
+// The shared AI helper words its errors for resume feedback; say the right thing here.
+const SUMMARY_FAILURE_MESSAGES = {
+  502: 'The applicant summary could not be generated. Please try again.',
+  503: 'AI applicant summaries are temporarily unavailable. Please try again in a minute.',
+  504: 'The applicant summary took too long. Please try again.',
+};
+
+// POST /api/recruiter/jobs/:id/applications/:applicationId/ai-summary
+// On-demand AI summary and advisory 1-10 rating of the submitted resume against this
+// posting. Only the posting owner can request it. Nothing is stored or changed.
+router.post('/:id/applications/:applicationId/ai-summary', requireOwnedApplication, async (req, res, next) => {
+  const job = findOwnedJob(Number(req.params.id), req.user.id);
+  const resume = submittedResume(req.application);
+  if (!resume) return res.status(404).json({ error: 'No submitted resume is available for this application.' });
+  const filePath = path.join(uploadDirectory, resume.stored_name);
+  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Resume file not found.' });
+  const profile = getDb().prepare('SELECT full_name FROM profiles WHERE user_id = ?').get(req.application.user_id);
+
+  let release;
+  try {
+    release = applicantSummaryGuard.acquire(req.user.id);
+    const text = await extractResumeText(filePath, resume.file_type);
+    const report = await applicantSummary.summarizeApplicant(text, job, { candidateName: profile?.full_name });
+    return res.json({ summary: report });
+  } catch (error) {
+    if (error instanceof RateLimitError) {
+      res.set('Retry-After', String(error.retryAfterSeconds));
+      return res.status(429).json({ error: error.message, retryAfterSeconds: error.retryAfterSeconds });
+    }
+    if (error instanceof ResumeTextError) return res.status(422).json({ error: error.message });
+    if (error instanceof FeedbackError) {
+      return res.status(error.status).json({ error: SUMMARY_FAILURE_MESSAGES[error.status] || error.message });
+    }
+    return next(error);
+  } finally {
+    if (release) release();
+  }
+});
 
 router.patch('/:id/applications/:applicationId', (req, res) => {
   const id = parseId(req, res);

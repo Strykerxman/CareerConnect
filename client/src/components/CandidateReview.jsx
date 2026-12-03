@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCandidateReview, getSubmittedResume } from '../recruiterJobsApi';
 import ResumePreview from './ResumePreview';
+import ApplicantAiSummary from './ApplicantAiSummary';
 
 function profileLink(value) {
   try {
@@ -121,6 +122,7 @@ export default function CandidateReview({ jobId, applicationId }) {
           </div>
           {fileError && <p role="alert" className="banner error">{fileError}</p>}
           {preview && <ResumePreview state={preview} name={resume.originalName} onClose={closePreview} />}
+          <ApplicantAiSummary jobId={jobId} applicationId={applicationId} />
         </>
       ) : <p>No submitted resume is available for this application.</p>}
     </section>

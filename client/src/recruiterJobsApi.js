@@ -109,3 +109,17 @@ export const getSubmittedResume = (
       responseType: 'response'
     }
   );
+
+// Generate an AI summary and advisory rating of an applicant's submitted resume.
+export const getApplicantSummary = (
+  jobId,
+  applicationId,
+  options = {}
+) =>
+  request(
+    `${base}/${jobId}/applications/${applicationId}/ai-summary`,
+    {
+      ...options,
+      method: 'POST'
+    }
+  );
